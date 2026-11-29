@@ -96,7 +96,7 @@ function endMonth(){
  state.missions.forEach(m=>m.progress=Math.min(95,m.progress+5));
  if(state.food<30)state.stability=Math.max(10,state.stability-2);
  if(Math.random()<.25){const events=["أعلنت الحكومة خطة استثمار في البنية التحتية.","ارتفع النشاط التجاري هذا الشهر.","بدأت الجامعات برنامج تعاون علمي.","تحسن مؤشر الخدمات العامة.","شهدت الأسواق تقلباً محدوداً."];log(events[Math.floor(Math.random()*events.length)])}
- log("بدأ شهر جديد. صافي الميزانية: "+(income-expense)+" M$.");render();save();
+ log("بدأ شهر جديد. صافي الميزانية: "+(income-expense)+" M$.");render();save();window.dispatchEvent(new CustomEvent("sovarion:month"));window.dispatchEvent(new CustomEvent("sovarion:modern-month"));
 }
 $("endTurn").addEventListener("click",endMonth);
 function save(){localStorage.setItem("sovarion-save-v1",JSON.stringify(state));toast("تم حفظ تقدم الحملة.");}
@@ -238,6 +238,7 @@ window.sovarionWorld={
  focusPlace:(lat,lon)=>{if(!camera||!controls)return;const p=latLon(lat,lon,7.2);camera.position.copy(p);controls.target.set(0,0,0);controls.update();},
  event:(message)=>{log(message);save();},
  getState:()=>JSON.parse(JSON.stringify(state)),
+ loadState:(snapshot)=>{if(!snapshot||typeof snapshot!=="object")return false;Object.assign(state,snapshot);state.units=Array.isArray(snapshot.units)?snapshot.units:[];state.buildings=Array.isArray(snapshot.buildings)?snapshot.buildings:[];state.events=Array.isArray(snapshot.events)?snapshot.events:[];state.research=Array.isArray(snapshot.research)?snapshot.research:[];state.missions=Array.isArray(snapshot.missions)?snapshot.missions:[];render();syncMarkers();save();return true;},
  applyEffects:(delta)=>{Object.assign(state,delta);render();save();},
  save
 };
