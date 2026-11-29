@@ -16,7 +16,7 @@ Then open http://localhost:8000.
 
 Alternatively, enable GitHub Pages for this repository and publish the branch/root directory.
 
-## Implemented in this build 0.3
+## Implemented in this build 0.6
 
 - Interactive 3D globe using Globe.gl / Three.js, with day/night Earth imagery, atmosphere and terrain bump texture.
 - Day/night imagery toggle and three GPU-dependent render pixel-ratio presets (balanced/high/ultra), saved locally.
@@ -49,7 +49,7 @@ Movement is an instant prototype relocation, not a simulated travel order. Count
 
 ## Explicit limitations
 
-This is a foundation prototype, not a complete strategy game. It does **not** yet implement verified real-world country statistics or leaders, all country capitals, city/region maps, realistic military units, combat, diplomacy/treaties, a full economy, research, missions, multiplayer, or a native 4K asset pipeline. The available Blue Marble/night Earth imagery is a remote texture and has not been verified as native 4K resolution. The policy desk is a small fictional gameplay simulation, not a real-world government simulator. The legacy map markers and mission progress are illustrative demo data; field-command units and bases are locally saved prototype entities. The map dataset and libraries require an internet connection.
+This remains an evolving strategy prototype, not a complete strategy game. The current build has working sandbox foundations for national economic indicators, AI government decisions, elections, diplomacy records, research progress, and land/air/naval formation markers. It does **not** yet implement verified real-world country statistics or leaders, complete sovereign-state and ISO-coded data, administrative city/region boundaries, real road/rail/sea-lane GIS, realistic 3D military models, combat resolution, logistics and supply simulation, a full technology tree, missions, multiplayer networking, or a native 4K asset pipeline. The available Blue Marble/night Earth imagery is a remote texture and has not been verified as native 4K resolution. The policy desk is a small fictional gameplay simulation, not a real-world government simulator. The legacy map markers and mission progress are illustrative demo data; field-command units and bases are locally saved prototype entities. The map dataset and libraries require an internet connection.
 
 ## Technical notes
 
@@ -84,7 +84,7 @@ This is a foundation prototype, not a complete strategy game. It does **not** ye
 This remains an evolving browser strategy prototype. Advanced combat, logistics, detailed city/state maps, authoritative country datasets, high-resolution 3D models, multiplayer networking and a verified native-4K art pipeline are not yet implemented.
 
 
-## Build 0.5.0 — World AI and strategic location layer
+## Build 0.6.0 — World AI, elections and force domains
 
 - Added stable internal territory identifiers derived from the map feature names. These are game identifiers, not ISO country codes.
 - Added independent generated economy and government profiles for every feature in the 177-feature world GeoJSON layer.
@@ -98,3 +98,9 @@ This remains an evolving browser strategy prototype. Advanced combat, logistics,
 ### Geographic and simulation data limits
 
 The currently connected GeoJSON contains 177 named geographic features with a single `name` property. It does not provide ISO codes, administrative subdivisions, verified capitals, roads, or complete city and infrastructure datasets. The new internal territory IDs are stable gameplay keys only. The city, port and airport coordinates are curated approximate reference markers. No road network, provincial boundaries, live intelligence feed, real government AI, combat simulation, or multiplayer networking is claimed by this build.
+
+
+- Added sandbox election countdowns for every mapped feature and a player-triggered national election action. Outcomes are derived from simulated approval and stability values.
+- Added economic/stability crisis detection with one-time crisis and recovery events when thresholds are crossed.
+- Added three recruitable force domains: land formations, air wings and naval task groups, each with a distinct treasury cost, map marker color and saved domain identity.
+- Unit formation type, strength and supply summary are shown in the field command list. This is not yet combat or logistics simulation.
