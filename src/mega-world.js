@@ -156,7 +156,7 @@
       "مطالب اجتماعية تدعو لتحسين الخدمات وفرص العمل."
     ];
     if(Math.random()<.72)note(events[Math.floor(Math.random()*events.length)]);
-    save(); if(active!=="state"||host.dataset.megaOpen==="1")render();
+    save(); render();
   });
   save();
   render();
