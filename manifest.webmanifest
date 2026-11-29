@@ -1,0 +1,11 @@
+{
+  "name":"SOVARION — World Command",
+  "short_name":"SOVARION",
+  "description":"Browser-based global grand-strategy sandbox.",
+  "start_url":"./",
+  "display":"standalone",
+  "background_color":"#020811",
+  "theme_color":"#07111f",
+  "orientation":"landscape",
+  "icons":[]
+}
