@@ -466,16 +466,6 @@
       ADV.markets[k] = clamp(round(ADV.markets[k] + drift, 2), 20, 180);
     });
 
-    const s = sys();
-    if (s.research.active) {
-      const target = Math.max(1, Number(s.research.targetDays || 4));
-      s.research.progress = clamp(round(s.research.progress + 100 / target, 0), 0, 100);
-      if (s.research.progress >= 100) {
-        const name = s.research.active;
-        applyResearchEffect(name, s);
-        event(nation() + " completes " + name, "Technology unlocked in the strategy sandbox.", "RESEARCH");
-      }
-    }
 
     if (day % 4 === 0) {
       const report = ["Border tension changed", "Trade route outlook updated", "Public confidence report", "Industrial intelligence update"][api.stableSeed(nation()+day)%4];
