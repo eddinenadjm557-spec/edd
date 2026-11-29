@@ -63,6 +63,7 @@
     if(state.globe){state.globe.polygonAltitude(f=>f===feature?0.075:0.012);state.globe.polygonCapColor(f=>f===feature?"rgba(214,182,109,.42)":(state.earthStyle==="day"?"rgba(27,76,104,.20)":"rgba(30,75,103,.27)"));}
     $("mission-progress").style.width=name==="Algeria"?"45%":"30%";
     $("mission-progress-label").textContent="UPDATED · DEMO INTERACTION";
+    window.dispatchEvent(new CustomEvent("sovarion:selected",{detail:{name}}));
   }
   function focusSelected(){
     if(!state.globe||!state.selected)return;
@@ -76,7 +77,7 @@
     $("time-display").textContent=clock;$("world-clock").textContent="DAY "+String(state.day).padStart(3,"0")+" · "+clock;
     $("day-display").textContent="DAY "+String(state.day).padStart(3,"0");
   }
-  function tick(){if(state.speed===0)return;state.minutes+=state.speed*5;if(state.minutes>=1440){state.minutes%=1440;state.day++;advanceWorldDay()}advanceOrders();updateClock()}
+  function tick(){if(state.speed===0)return;state.minutes+=state.speed*5;if(state.minutes>=1440){state.minutes%=1440;state.day++;advanceWorldDay();window.dispatchEvent(new CustomEvent("sovarion:day",{detail:{day:state.day}}))}advanceOrders();updateClock()}
   function setSpeed(speed){
     state.speed=speed;
     document.querySelectorAll(".time-button").forEach(b=>b.classList.toggle("active",Number(b.dataset.speed)===speed));
@@ -352,6 +353,20 @@
     const key=Number(event.key);if(key>=1&&key<=6)document.querySelectorAll(".nav-item")[key-1]?.click();
   });
   window.addEventListener("resize",resizeGlobe);
+
+  window.SOVARION_API = {
+    getState:()=>state,
+    countryName,
+    stableSeed,
+    governmentFor,
+    systemFor,
+    addWorldEvent,
+    notify,
+    renderGovernment,
+    renderSystems,
+    persistField,
+    renderFieldCommand
+  };
   loadSession();updateClock();setSpeed(state.speed);
   initGlobe().then(()=>{if(state.pendingCountry){const f=state.countries.find(x=>countryName(x)===state.pendingCountry);if(f)setSelected(f)}}).catch(error=>{
     console.error(error);$("loading-overlay").innerHTML="<b>WORLD MAP UNAVAILABLE</b><small>"+error.message+"</small><small>Refresh after checking your internet connection.</small>";$("data-status").textContent="Map data unavailable";
