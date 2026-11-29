@@ -467,28 +467,16 @@
     refresh();
   }
 
-  function simulateCombat() {
-    const units = selectedUnits();
-    if (units.length < 1) return;
-    const d = doctrineData[ADV.doctrine];
-    units.forEach(u => {
-      const supplyPenalty = clamp((u.supply ?? 100) / 100, .25, 1);
-      const morale = clamp((u.morale ?? 75) / 100, .35, 1);
-      u.strength = clamp((u.strength ?? 100) - (0.08 + (1-supplyPenalty)*.18), 0, 100);
-      u.morale = clamp((u.morale ?? 75) + (d.morale - 1)*4 - .03, 0, 100);
-      u.supply = clamp((u.supply ?? 100) - .18 / d.supply, 0, 100);
-      if (u.strength < 25 || morale < .35) {
-        u.status = "RECOVERY";
-      } else {
-        u.status = "READY";
-      }
+  function updateForceStatus() {
+    selectedUnits().forEach(u => {
+      u.status = (u.supply ?? 100) < 20 || (u.strength ?? 100) < 25 ? "RECOVERY" : "READY";
     });
   }
 
   function onDay(day) {
     if (day === ADV.lastDay) return;
     ADV.lastDay = day;
-    simulateCombat();
+    updateForceStatus();
     Object.keys(ADV.markets).forEach(k => {
       const drift = ((api.stableSeed(k + ":" + day) % 7) - 3) * .4;
       ADV.markets[k] = clamp(round(ADV.markets[k] + drift, 2), 20, 180);
