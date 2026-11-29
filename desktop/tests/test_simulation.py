@@ -2,9 +2,13 @@ from pathlib import Path
 import tempfile
 import unittest
 from sovarion.core.simulation import GameSession, great_circle_point, haversine_km
+from sovarion.main import default_save_path
 
 class SimulationTests(unittest.TestCase):
     def setUp(self): self.game=GameSession.new_campaign()
+    def test_windows_save_path_is_configured(self):
+        self.assertEqual(default_save_path().name, "campaign.json")
+        self.assertEqual(default_save_path().parent.name, "SOVARION")
     def test_world_roster_and_starting_nation(self):
         self.assertGreaterEqual(len(self.game.campaign.nations),20)
         self.assertEqual(self.game.player.name,"Algeria")
