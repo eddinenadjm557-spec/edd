@@ -89,3 +89,25 @@
 .market-bar i{display:block;height:100%;background:#d2b36c}
 @media(max-width:1050px){.advanced-command-panel{grid-column:1/-1}}
 @media(max-width:600px){.advanced-tabs{grid-template-columns:repeat(3,1fr)}.adv-actions{grid-template-columns:1fr}.relation-controls{grid-template-columns:1fr}.advanced-command-panel{padding:10px}}
+
+
+/* Build 0.8 — National Atlas navigation */
+.national-atlas{padding:12px;flex:none}
+.atlas-breadcrumb{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:9px 0;color:#71899c;font-size:7px;letter-spacing:.7px}
+.atlas-breadcrumb button{border:1px solid #344d61;background:#102438;color:#d9c17f;border-radius:3px;padding:5px 7px;font-size:7px;font-weight:800}
+.atlas-breadcrumb b{color:#e2eaf0;font-size:7px}.atlas-breadcrumb em{font-style:normal;color:#92a8b8}
+.atlas-levels{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:7px 0}
+.atlas-levels button{padding:6px 2px;border:1px solid #2c4559;border-radius:3px;background:#0e2030;color:#8299aa;font-size:6.5px;font-weight:800}
+.atlas-levels button.active{border-color:#c9aa67;color:#e8cd8d;background:#29313b}
+.atlas-search{width:100%;box-sizing:border-box;background:#091827;border:1px solid #30495d;border-radius:3px;padding:8px;color:#e1eaf0;font-size:8px;outline:none}
+.atlas-search:focus{border-color:#c9aa67}
+.atlas-list{display:grid;gap:4px;max-height:230px;overflow:auto;margin-top:7px}
+.atlas-location{display:flex;align-items:center;gap:8px;width:100%;padding:7px;background:#0e2030;border:1px solid #243d50;border-radius:3px;text-align:left;color:#dce7ed}
+.atlas-location:hover,.atlas-location.active{border-color:#c9aa67;background:#172a3a}
+.atlas-marker{width:7px;height:7px;border-radius:50%;flex:none;background:#9ecde1;box-shadow:0 0 8px currentColor}
+.atlas-marker.port{background:#45b98d}.atlas-marker.airport{background:#e6b96d}
+.atlas-location-text{display:grid;gap:2px;min-width:0;flex:1}
+.atlas-location-text b{font-size:8px;font-weight:700;white-space:normal}
+.atlas-location-text small{font-size:6.5px;color:#8098aa}
+.atlas-location em{font-style:normal;color:#c9aa67;font-size:11px}
+.atlas-empty{padding:12px 6px;text-align:center;color:#8299aa;font-size:8px;border:1px dashed #30495d;border-radius:3px}
