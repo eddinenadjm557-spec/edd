@@ -5,15 +5,17 @@ const $=id=>document.getElementById(id);
 const KEY="sovarion-modern-v1";
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch{return null}};
-const save=s=>localStorage.setItem(KEY,JSON.stringify(s));
-const base=load()||{
+const save=value=>{try{localStorage.setItem(KEY,JSON.stringify(value));return true}catch(error){console.warn("Modern simulation save failed",error);return false}};
+const defaults={
   treasury:0,turn:0,legitimacy:68,industry:54,trade:48,infrastructure:51,
   intelligence:35,diplomacy:50,foodReserve:64,energyReserve:61,
   relations:{France:52,Spain:45,Italy:49,Turkey:43,Egypt:58,Morocco:34,Germany:50,China:47,UnitedStates:44},
   ai:{France:0,Spain:0,Italy:0,Turkey:0,Egypt:0,Morocco:0,Germany:0,China:0,UnitedStates:0},
   policies:[],activeCrisis:null,news:[],lastTick:Date.now()
 };
-let s=base;
+const stored=load();
+let s=stored&&typeof stored==="object"&&!Array.isArray(stored)?{...defaults,...stored,relations:{...defaults.relations,...(stored.relations&&typeof stored.relations==="object"?stored.relations:{})},ai:{...defaults.ai,...(stored.ai&&typeof stored.ai==="object"?stored.ai:{})},policies:Array.isArray(stored.policies)?stored.policies:[],news:Array.isArray(stored.news)?stored.news.slice(0,12):[]}:defaults;
+s.turn=clamp(Number(s.turn)||0,0,1e9);["legitimacy","industry","trade","infrastructure","intelligence","diplomacy","foodReserve","energyReserve"].forEach(k=>s[k]=clamp(Number(s[k])||0,0,100));
 
 function core(){return window.sovarionWorld?.getState?.()||null}
 function mutate(delta,msg){
