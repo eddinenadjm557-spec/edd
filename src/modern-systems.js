@@ -131,7 +131,7 @@ function monthly(){
   aiTick();
   save(s);render();
 }
-window.sovarionModern={getState:()=>structuredClone(s),monthly,action,save:()=>save(s)};
+window.sovarionModern={getState:()=>JSON.parse(JSON.stringify(s)),loadState:(snapshot)=>{if(!snapshot||typeof snapshot!=="object")return false;s={...s,...snapshot,relations:{...s.relations,...(snapshot.relations||{})},ai:{...s.ai,...(snapshot.ai||{})}};save(s);render();return true;},monthly,action,save:()=>save(s)};
 document.addEventListener("DOMContentLoaded",()=>{ensurePanel();render()});
 setInterval(()=>{if(document.hidden)return;render()},3000);
 window.addEventListener("sovarion:modern-month",monthly);
