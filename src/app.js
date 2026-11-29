@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { globe:null, countries:[], selected:null, rotation:true, speed:1, minutes:480, day:1, layers:{borders:true,labels:false,units:true,bases:true}, units:[], bases:[], routes:[], selectedUnitId:null, placementMode:null, nextEntityId:1, governments:{}, earthStyle:"day", quality:"high", timer:null };
+  const state = { globe:null, countries:[], selected:null, rotation:true, speed:1, minutes:480, day:1, layers:{borders:true,labels:false,units:true,bases:true}, units:[], bases:[], routes:[], selectedUnitId:null, placementMode:null, nextEntityId:1, governments:{}, systems:{}, events:[], activeOrders:[], earthStyle:"day", quality:"high", timer:null };
   const DEMO_MARKERS = [
     {lat:36.75,lng:3.05,size:0.55,color:"#e6b96d",label:"ALGIERS · DEMO COMMAND"},
     {lat:35.70,lng:-0.63,size:0.38,color:"#62c4a0",label:"ORAN · DEMO BASE"},
@@ -292,7 +292,7 @@
   $("move-unit").addEventListener("click",()=>{if(!state.units.some(u=>u.id===state.selectedUnitId))return;state.placementMode=state.placementMode==="move"?null:"move";renderFieldCommand();notify(state.placementMode==="move"?"Click any point on the globe to relocate the selected unit":"Move command cancelled")});
   $("help-button").addEventListener("click",()=>$("help-dialog").showModal());
   $("country-chip").addEventListener("click",focusSelected);
-  document.querySelectorAll(".nav-item").forEach((button,index)=>button.addEventListener("click"=>{
+  document.querySelectorAll(".nav-item").forEach((button,index)=>button.addEventListener("click",()=>{
     document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b===button));
     const views=["world","politics","economy","military","diplomacy","research"];
     setSystemView(views[index]);notify(views[index].toUpperCase()+" command desk");
