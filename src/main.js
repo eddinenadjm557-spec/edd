@@ -228,6 +228,7 @@ window.sovarionWorld={
  focusPlace:(lat,lon)=>{if(!camera||!controls)return;const p=latLon(lat,lon,7.2);camera.position.copy(p);controls.target.set(0,0,0);controls.update();},
  event:(message)=>{log(message);save();},
  getState:()=>JSON.parse(JSON.stringify(state)),
+ applyEffects:(delta)=>{Object.assign(state,delta);render();save();},
  save
 };
 
