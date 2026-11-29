@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { globe:null, countries:[], selected:null, rotation:true, speed:1, minutes:480, day:1, layers:{borders:true,labels:false,units:true,bases:true}, units:[], bases:[], routes:[], selectedUnitId:null, placementMode:null, nextEntityId:1, timer:null };
+  const state = { globe:null, countries:[], selected:null, rotation:true, speed:1, minutes:480, day:1, layers:{borders:true,labels:false,units:true,bases:true}, units:[], bases:[], routes:[], selectedUnitId:null, placementMode:null, nextEntityId:1, governments:{}, timer:null };
   const DEMO_MARKERS = [
     {lat:36.75,lng:3.05,size:0.55,color:"#e6b96d",label:"ALGIERS · DEMO COMMAND"},
     {lat:35.70,lng:-0.63,size:0.38,color:"#62c4a0",label:"ORAN · DEMO BASE"},
@@ -56,6 +56,7 @@
     $("selected-capital").textContent=meta.capital;
     $("selected-continent").textContent=meta.continent;
     $("selected-status").textContent=name==="Algeria"?"Player nation":"Selected";
+    renderGovernment();
     $("country-chip").querySelector(".flag").textContent=meta.flag;
     $("country-chip").querySelector("b").textContent=name.toUpperCase();
     $("map-coordinates").innerHTML=name.toUpperCase()+" <span>·</span> SELECTED";
@@ -130,7 +131,7 @@
     resizeGlobe();
   }
   function selectedCenter(){const c=geometryCentroid(state.selected||{});return {lat:Math.max(-80,Math.min(80,c.lat)),lng:Math.max(-180,Math.min(180,c.lng))}}
-  function persistField(){const snapshot={day:state.day,minutes:state.minutes,speed:state.speed,layers:state.layers,selected:state.selected?countryName(state.selected):"Algeria",units:state.units,bases:state.bases,nextEntityId:state.nextEntityId};localStorage.setItem("sovarion-world-command-v1",JSON.stringify(snapshot))}
+  function persistField(){const snapshot={day:state.day,minutes:state.minutes,speed:state.speed,layers:state.layers,selected:state.selected?countryName(state.selected):"Algeria",units:state.units,bases:state.bases,governments:state.governments,nextEntityId:state.nextEntityId};localStorage.setItem("sovarion-world-command-v1",JSON.stringify(snapshot))}
   function renderFieldCommand(){
     const list=$("unit-list");if(!list)return;
     $("force-count").textContent=state.units.length+" UNITS · "+state.bases.length+" BASES";list.innerHTML="";
@@ -143,6 +144,11 @@
   function createBase(){const c=selectedCenter(),id="base-"+state.nextEntityId++;const base={id,name:"Forward Base "+String(state.bases.length+1).padStart(2,"0"),lat:c.lat,lng:c.lng};state.bases.push(base);applyLayers();persistField();notify(base.name+" established at selected nation (prototype)")}
   function handleGlobeClick(lat,lng){if(state.placementMode!=="move")return;const unit=state.units.find(u=>u.id===state.selectedUnitId);if(!unit)return;state.routes.push({startLat:unit.lat,startLng:unit.lng,endLat:lat,endLng:lng});unit.lat=lat;unit.lng=lng;state.placementMode=null;applyLayers();persistField();notify(unit.name+" relocated · route shown for demonstration")}
 
+  function stableSeed(text){let n=2166136261;for(let i=0;i<text.length;i++){n^=text.charCodeAt(i);n=Math.imul(n,16777619)}return n>>>0}
+  function governmentFor(name){if(!state.governments[name]){const seed=stableSeed(name);state.governments[name]={treasury:Math.round(35+(seed%650)/10),stability:45+(seed%46),approval:35+((seed>>>7)%56),taxRate:18+((seed>>>13)%16),readiness:20+((seed>>>19)%61),turns:0}}return state.governments[name]}
+  function renderGovernment(){const name=countryName(state.selected),g=governmentFor(name);$("gov-country").textContent=name.toUpperCase();$("gov-treasury").textContent="$"+g.treasury.toFixed(1)+"B";$("gov-stability").textContent=g.stability+"/100";$("gov-approval").textContent=g.approval+"/100";$("gov-tax").textContent=g.taxRate+"%";$("gov-readiness").textContent=g.readiness+"/100";$("gov-turns").textContent="POLICY CYCLES "+g.turns}
+  function enactPolicy(policy){const name=countryName(state.selected),g=governmentFor(name);if(policy==="reform"){if(g.treasury<3){notify("Insufficient treasury for reform");return}g.treasury-=3;g.stability=Math.min(100,g.stability+7);g.approval=Math.min(100,g.approval+5)}else if(policy==="tax"){g.treasury+=5;g.approval=Math.max(0,g.approval-6);g.stability=Math.max(0,g.stability-2);g.taxRate=Math.min(60,g.taxRate+2)}else if(policy==="defense"){if(g.treasury<6){notify("Insufficient treasury for defense budget");return}g.treasury-=6;g.readiness=Math.min(100,g.readiness+10);g.approval=Math.max(0,g.approval-1)}g.turns++;renderGovernment();persistField();notify(policy.toUpperCase()+" policy enacted for "+name+" · simulation values updated")}
+
   function resizeGlobe(){if(state.globe)state.globe.width($("globe").clientWidth).height($("globe").clientHeight)}
   function saveSession(){
     const snapshot={day:state.day,minutes:state.minutes,speed:state.speed,layers:state.layers,selected:state.selected?countryName(state.selected):"Algeria"};
@@ -154,6 +160,7 @@
       if(saved.layers)state.layers={...state.layers,...saved.layers};
       if(Array.isArray(saved.units))state.units=saved.units.filter(u=>u&&typeof u.lat==="number"&&typeof u.lng==="number");
       if(Array.isArray(saved.bases))state.bases=saved.bases.filter(b=>b&&typeof b.lat==="number"&&typeof b.lng==="number");
+      if(saved.governments&&typeof saved.governments==="object")state.governments=saved.governments;
       state.nextEntityId=Math.max(1,Number(saved.nextEntityId)||1);
       Object.entries(state.layers).forEach(([k,v])=>{const el=$("layer-"+k);if(el)el.checked=v});
       updateClock();setSpeed(Number(saved.speed??1));state.pendingCountry=saved.selected||"Algeria";
@@ -169,6 +176,7 @@
   $("focus-country").addEventListener("click",focusSelected);
   $("save-button").addEventListener("click",()=>{persistField();notify("Campaign state saved on this device")});
   $("create-unit").addEventListener("click",createUnit);
+  document.querySelectorAll("[data-policy]").forEach(button=>button.addEventListener("click",()=>enactPolicy(button.dataset.policy)));
   $("create-base").addEventListener("click",createBase);
   $("move-unit").addEventListener("click",()=>{if(!state.units.some(u=>u.id===state.selectedUnitId))return;state.placementMode=state.placementMode==="move"?null:"move";renderFieldCommand();notify(state.placementMode==="move"?"Click any point on the globe to relocate the selected unit":"Move command cancelled")});
   $("help-button").addEventListener("click",()=>$("help-dialog").showModal());
@@ -177,7 +185,9 @@
     document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b===button));
     const names=["World map","Politics","Economy","Military","Diplomacy","Research"];
     if(index===0){$("map-coordinates").innerHTML="GLOBE VIEW <span>·</span> 3D";notify("World map view")}
-    else notify(names[index]+" module is planned, not implemented yet");
+    else if(index===1){renderGovernment();notify("Government policy desk · simulation values");}
+    else if(index===2)notify("Economic policy effects are currently represented by the treasury and tax policy controls");
+    else notify(names[index]+" systems are planned; not implemented yet");
   }));
   document.addEventListener("keydown",event=>{
     if(event.target.matches("input,textarea"))return;
