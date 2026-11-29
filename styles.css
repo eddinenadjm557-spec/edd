@@ -21,3 +21,13 @@
 .field-select,.province-search{width:100%;margin:7px 0;padding:9px 10px;background:#0b1a27;color:#e8f0f7;border:1px solid #294456;border-radius:7px;font:inherit;font-size:11px}
 .province-row{gap:8px}
 .province-row button{white-space:nowrap}
+
+/* Advanced functional systems UI */
+#modernSystems{background:linear-gradient(160deg,#0e2230,#0b1824);border:1px solid #285066;border-radius:10px;padding:10px;margin-bottom:10px}
+.modern-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #234052;padding-bottom:8px;margin-bottom:8px}
+.modern-head b{font-size:12px}.modern-head small{display:block;color:#7f9baa;font-size:9px;margin-top:2px}.modern-head span{font-size:9px;color:#50d6d0}
+.modern-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}.modern-grid button{font-size:10px;padding:7px;background:#112d3c;border-color:#254b5e}
+.modern-grid button:hover{background:#174353;border-color:#50d6d0}
+.modern-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}
+.modern-stats div{background:#0b1b28;border:1px solid #203b4c;border-radius:6px;padding:5px;text-align:center}.modern-stats small{display:block;font-size:8px;color:#718b9a}.modern-stats b{font-size:10px;color:#bfe8e4}
+.modern-feed{margin-top:8px;max-height:120px;overflow:auto}.modern-feed div{font-size:9px;line-height:1.6;color:#9db2bf;border-bottom:1px solid #1d3442;padding:5px}.modern-feed time{display:block;color:#5f7e8f;font-size:8px}
