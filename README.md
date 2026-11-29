@@ -82,3 +82,19 @@ This is a foundation prototype, not a complete strategy game. It does **not** ye
 - All generated economic and government figures are fictional gameplay values; they are not verified real-world country statistics. No real-world diplomacy or external communications are performed.
 
 This remains an evolving browser strategy prototype. Advanced combat, logistics, detailed city/state maps, authoritative country datasets, high-resolution 3D models, multiplayer networking and a verified native-4K art pipeline are not yet implemented.
+
+
+## Build 0.5.0 — World AI and strategic location layer
+
+- Added stable internal territory identifiers derived from the map feature names. These are game identifiers, not ISO country codes.
+- Added independent generated economy and government profiles for every feature in the 177-feature world GeoJSON layer.
+- The daily simulation now updates all mapped territories, not only the player-selected territory.
+- Added deterministic AI government strategies: industrial growth, social stability, energy security and trade/food development. AI decisions spend simulated treasury and change the related indicators; occasional reports are added to the event feed.
+- Added a curated reference-location layer with city, seaport and airport markers, including six Algerian cities. These are approximate point markers, not official GIS infrastructure records.
+- Added independent map-layer controls for cities, seaports and airports.
+- Campaign saves now include route history and selected unit in addition to the existing economy, government, AI, research, events and movement-order state.
+- Unit travel progress now scales with the simulation speed and pauses with the simulation clock.
+
+### Geographic and simulation data limits
+
+The currently connected GeoJSON contains 177 named geographic features with a single `name` property. It does not provide ISO codes, administrative subdivisions, verified capitals, roads, or complete city and infrastructure datasets. The new internal territory IDs are stable gameplay keys only. The city, port and airport coordinates are curated approximate reference markers. No road network, provincial boundaries, live intelligence feed, real government AI, combat simulation, or multiplayer networking is claimed by this build.
