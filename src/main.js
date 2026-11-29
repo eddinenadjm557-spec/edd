@@ -24,6 +24,33 @@ const state={
  events:["بدأت الحملة الوطنية. تم تشكيل الحكومة ومركز القيادة.","تم تفعيل منظومة إدارة الموارد الوطنية."],
  selectedTab:"overview",selectedUnit:1,target:null,selectedMarker:null,worldPlaces:[]
 };
+const SAVE_SCHEMA_VERSION=2;
+function normaliseCampaignSnapshot(snapshot){
+ if(!snapshot||typeof snapshot!=="object"||Array.isArray(snapshot))return false;
+ const finite=(v,fallback,min,max)=>{const n=Number(v);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback};
+ const validPoint=p=>p&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lon))&&Math.abs(Number(p.lat))<=90&&Math.abs(Number(p.lon))<=180;
+ Object.assign(state,snapshot);
+ state.schemaVersion=SAVE_SCHEMA_VERSION;
+ state.country={...{name:"الجزائر",flag:"🇩🇿",capital:"الجزائر",sub:"الجمهورية الجزائرية الديمقراطية الشعبية",area:"2.38 مليون كم²"},...(snapshot.country&&typeof snapshot.country==="object"?snapshot.country:{})};
+ state.money=finite(snapshot.money,2500,0,1e12);
+ state.population=finite(snapshot.population,46.2,1,1e6);
+ state.stability=finite(snapshot.stability,74,0,100);
+ state.energy=finite(snapshot.energy,82,0,100);
+ state.food=finite(snapshot.food,76,0,100);
+ state.science=finite(snapshot.science,12,0,1e9);
+ state.month=Math.round(finite(snapshot.month,1,1,12));
+ state.year=Math.round(finite(snapshot.year,2026,1900,2200));
+ state.units=(Array.isArray(snapshot.units)?snapshot.units:[]).filter(u=>u&&typeof u==="object"&&validPoint(u)).map((u,i)=>({...u,id:u.id??i+1,lat:Number(u.lat),lon:Number(u.lon),ready:finite(u.ready,100,0,100),target:validPoint(u.target)?{lat:Number(u.target.lat),lon:Number(u.target.lon)}:null}));
+ state.buildings=(Array.isArray(snapshot.buildings)?snapshot.buildings:[]).filter(b=>b&&typeof b==="object"&&validPoint(b)).map((b,i)=>({...b,id:b.id??i+1,lat:Number(b.lat),lon:Number(b.lon),level:Math.round(finite(b.level,1,1,100))}));
+ state.research=Array.isArray(snapshot.research)?snapshot.research.filter(x=>typeof x==="string").slice(0,100):[];
+ state.missions=Array.isArray(snapshot.missions)?snapshot.missions.filter(m=>m&&typeof m==="object").map(m=>({...m,progress:finite(m.progress,0,0,100),reward:finite(m.reward,0,0,1e9)})).slice(0,100):[];
+ state.events=Array.isArray(snapshot.events)?snapshot.events.filter(x=>typeof x==="string").slice(0,50):[];
+ state.worldPlaces=Array.isArray(snapshot.worldPlaces)?snapshot.worldPlaces.filter(p=>p&&typeof p==="object"&&validPoint(p)).slice(0,1000):[];
+ state.selectedTab=["overview","military","construction","research","missions"].includes(snapshot.selectedTab)?snapshot.selectedTab:"overview";
+ state.selectedUnit=state.units.some(u=>String(u.id)===String(snapshot.selectedUnit))?snapshot.selectedUnit:(state.units[0]?.id??null);
+ state.target=validPoint(snapshot.target)?{lat:Number(snapshot.target.lat),lon:Number(snapshot.target.lon)}:null;
+ return true;
+}
 const moneyFmt=n=>Math.round(n).toLocaleString("en-US")+" M$";
 function toast(s){const t=$("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
 function log(s){state.events.unshift(s);state.events=state.events.slice(0,7);renderEvents()}
@@ -107,8 +134,8 @@ function endMonth(){
  log("بدأ شهر جديد. صافي الميزانية: "+(income-expense)+" M$.");render();save();window.dispatchEvent(new CustomEvent("sovarion:month"));window.dispatchEvent(new CustomEvent("sovarion:modern-month"));
 }
 $("endTurn").addEventListener("click",endMonth);
-function save(){try{localStorage.setItem("sovarion-save-v1",JSON.stringify(state));return true}catch(e){console.warn("Campaign save failed",e);toast("تعذر حفظ الحملة؛ تحقق من مساحة المتصفح.");return false}}
-function load(){try{const s=JSON.parse(localStorage.getItem("sovarion-save-v1"));if(s){Object.assign(state,s)}}catch(e){console.warn("Save load failed",e)}}
+function save(){try{state.schemaVersion=SAVE_SCHEMA_VERSION;localStorage.setItem("sovarion-save-v1",JSON.stringify(state));return true}catch(e){console.warn("Campaign save failed",e);toast("تعذر حفظ الحملة؛ تحقق من مساحة المتصفح.");return false}}
+function load(){try{const raw=localStorage.getItem("sovarion-save-v1");if(!raw)return;const snapshot=JSON.parse(raw);if(!normaliseCampaignSnapshot(snapshot))console.warn("Campaign save ignored: invalid snapshot")}catch(e){console.warn("Save load failed",e)}}
 load();
 
 // Three.js globe: generated cartographic texture, interactive orbit camera and clickable strategic markers.
@@ -251,7 +278,7 @@ window.sovarionWorld={
  focusPlace:(lat,lon)=>{if(!camera||!controls)return;const p=latLon(lat,lon,7.2);camera.position.copy(p);controls.target.set(0,0,0);controls.update();},
  event:(message)=>{log(message);save();},
  getState:()=>JSON.parse(JSON.stringify(state)),
- loadState:(snapshot)=>{if(!snapshot||typeof snapshot!=="object")return false;Object.assign(state,snapshot);state.units=Array.isArray(snapshot.units)?snapshot.units:[];state.buildings=Array.isArray(snapshot.buildings)?snapshot.buildings:[];state.events=Array.isArray(snapshot.events)?snapshot.events:[];state.research=Array.isArray(snapshot.research)?snapshot.research:[];state.missions=Array.isArray(snapshot.missions)?snapshot.missions:[];state.selectedTab=["overview","military","construction","research","missions"].includes(snapshot.selectedTab)?snapshot.selectedTab:"overview";if(state.country){$("countryName").textContent=state.country.name||"الجزائر";$("countryFlag").textContent=state.country.flag||"🇩🇿";$("countrySub").textContent=state.country.sub||"";$("capital").textContent=state.country.capital||"—";$("area").textContent=state.country.area||"—";}render();syncMarkers();save();return true;},
+ loadState:(snapshot)=>{if(!normaliseCampaignSnapshot(snapshot))return false;if(state.country){$("countryName").textContent=state.country.name||"الجزائر";$("countryFlag").textContent=state.country.flag||"🇩🇿";$("countrySub").textContent=state.country.sub||"";$("capital").textContent=state.country.capital||"—";$("area").textContent=state.country.area||"—";}render();syncMarkers();save();return true;},
  applyEffects:(delta)=>{Object.assign(state,delta);render();save();},
  save
 };
