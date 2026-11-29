@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 const $=id=>document.getElementById(id);
+let gfx,adaptiveScale=1,applyRenderResolution=()=>{};
 function loadGraphicsSettings(){
  try{return {...{quality:"high",resolution:"auto",adaptive:true},...JSON.parse(localStorage.getItem("sovarion-graphics-v1")||"{}")}}
  catch{return {quality:"high",resolution:"auto",adaptive:true}}
@@ -114,13 +115,13 @@ function init3D(){
  const host=$("globeHost");scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x071522,.025);
  camera=new THREE.PerspectiveCamera(42,host.clientWidth/host.clientHeight,.1,100);camera.position.set(0,1.3,7.5);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});
- const gfx=loadGraphicsSettings();
- let renderScale=1,frameSamples=0,frameAverage=16.7,lastFrame=performance.now(),adaptiveScale=1;
- function applyRenderResolution(){
+ gfx=loadGraphicsSettings();
+ let renderScale=1,frameSamples=0,frameAverage=16.7,lastFrame=performance.now();
+ applyRenderResolution=()=>{
   const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;
   const mode=gfx.resolution||"auto";
   const targetWidth=mode==="4k"?3840:mode==="fhd"?1920:Math.min(3840,Math.max(1280,Math.round(w*devicePixelRatio)));
-  const qualityCap={low:1,medium:1.25,high:1.75,ultra:2.5}[gfx.quality]||1.75;
+  const qualityCap={low:1,medium:1.25,high:2,ultra:2.5}[gfx.quality]||2;
   const scale=Math.min(targetWidth/w,qualityCap,mode==="auto"?2:qualityCap)*adaptiveScale;
   renderScale=Math.max(.65,scale);
   renderer.setPixelRatio(renderScale);
@@ -129,7 +130,7 @@ function init3D(){
   renderer.domElement.dataset.renderWidth=String(Math.round(w*renderScale));
   renderer.domElement.dataset.renderHeight=String(Math.round(h*renderScale));
   const label=$("graphicsStatus");if(label)label.textContent=Math.round(w*renderScale)+" × "+Math.round(h*renderScale);
- }
+ };
  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.prepend(renderer.domElement);applyRenderResolution();
  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=3.1;controls.maxDistance=12;controls.autoRotate=true;controls.autoRotateSpeed=.28;
  scene.add(new THREE.AmbientLight(0x8bbbd0,1.5));const sun=new THREE.DirectionalLight(0xffe5bd,2.5);sun.position.set(-4,3,5);scene.add(sun);
