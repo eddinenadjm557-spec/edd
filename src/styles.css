@@ -25,3 +25,9 @@
 .policy-actions small{font-size:7px;color:#91a6b7;font-weight:500;letter-spacing:0}
 @media(min-width:2400px){body{font-size:17px}.app-shell{max-width:3840px;margin:auto}.topbar{min-height:88px}.command-layout{min-height:calc(100vh - 130px);gap:16px;padding:16px}.panel{border-radius:8px}.map-stage{min-height:calc(100vh - 160px)}.panel-heading{font-size:12px}.nav-item{padding:16px}.country-panel,.force-panel,.government-panel,.mission-panel,.time-panel{padding:18px}.gov-metrics b{font-size:16px}}
 @media(max-width:780px){.government-panel{order:5}.policy-actions button{min-height:36px}}
+/* High-detail globe presentation controls */
+.map-stage{background:radial-gradient(ellipse at 50% 48%,#173a55 0%,#071523 58%,#020811 100%)}
+.map-stage:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(1px 1px at 12% 22%,#d7e8ff99 50%,transparent 100%),radial-gradient(1px 1px at 73% 17%,#d7e8ff88 50%,transparent 100%),radial-gradient(1px 1px at 85% 69%,#d7e8ff77 50%,transparent 100%),radial-gradient(1px 1px at 28% 78%,#d7e8ff77 50%,transparent 100%),radial-gradient(1px 1px at 54% 35%,#d7e8ff66 50%,transparent 100%);background-size:310px 230px}
+.map-tools{max-width:42px}.map-tools button{font-size:10px;font-weight:700;letter-spacing:.2px;min-width:34px;padding:0 3px}
+@media(min-width:1600px){.map-tools button{width:42px;height:42px;font-size:12px}.map-tools{right:24px;gap:7px}}
+@media(min-width:2400px){.map-tools button{width:48px;height:48px;font-size:13px}}
