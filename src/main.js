@@ -87,50 +87,71 @@ load();
 let scene,camera,renderer,controls,earth,raycaster,mouse,markerGroup,routeLine=null,selectedHalo=null;
 const markerMeshes=new Map(),unitMeshes=new Map(),earthRadius=2.15;
 function latLon(lat,lon,r=earthRadius){const phi=(90-lat)*Math.PI/180,theta=(lon+180)*Math.PI/180;return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta),r*Math.cos(phi),r*Math.sin(phi)*Math.sin(theta))}
-function makeEarthTexture(){
- const c=document.createElement("canvas");c.width=2048;c.height=1024;const x=c.getContext("2d");
- const g=x.createLinearGradient(0,0,0,1024);g.addColorStop(0,"#0d3d57");g.addColorStop(.5,"#17617a");g.addColorStop(1,"#092a43");x.fillStyle=g;x.fillRect(0,0,2048,1024);
- // Stylized continent silhouettes on an equirectangular canvas; not a political-boundary dataset.
- const land="#879b79",edge="#c2c39a";
- const shapes=[
- [[150,170],[260,110],[390,130],[440,220],[400,300],[330,330],[290,440],[220,400],[190,300]],
- [[390,450],[470,470],[520,560],[500,700],[440,830],[390,730],[360,590]],
- [[800,170],[900,120],[1030,150],[1080,220],[1010,300],[940,280],[900,360],[820,300]],
- [[920,330],[1040,310],[1120,390],[1100,550],[1030,700],[970,650],[920,510],[880,400]],
- [[1080,170],[1220,100],[1430,130],[1570,210],[1510,300],[1390,330],[1320,270],[1200,320],[1110,260]],
- [[1280,370],[1390,390],[1460,490],[1410,620],[1330,660],[1270,550]],
- [[1510,650],[1620,620],[1690,690],[1640,760],[1540,740]],
- [[20,30],[2040,30],[2000,120],[100,100]]
- ];
- x.lineWidth=5;x.strokeStyle=edge;shapes.forEach((p,i)=>{x.beginPath();p.forEach(([a,b],j)=>j?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fillStyle=land;x.fill();x.stroke()});
- // cartographic latitude / longitude graticule
- x.strokeStyle="rgba(170,220,230,.15)";x.lineWidth=1;
- for(let lon=0;lon<=2048;lon+=128){x.beginPath();x.moveTo(lon,0);x.lineTo(lon,1024);x.stroke()}
- for(let lat=0;lat<=1024;lat+=128){x.beginPath();x.moveTo(0,lat);x.lineTo(2048,lat);x.stroke()}
- // Sahara tint
- x.fillStyle="rgba(202,173,113,.17)";x.beginPath();x.ellipse(1030,470,180,95,-.15,0,Math.PI*2);x.fill();
+const EARTH_ASSETS="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/textures/planets/";
+const textureLoader=new THREE.TextureLoader();
+function loadTexture(name,colorSpace=false){
+ const t=textureLoader.load(EARTH_ASSETS+name,()=>{},undefined,()=>console.warn("Earth texture unavailable:",name));
+ if(colorSpace)t.colorSpace=THREE.SRGBColorSpace;
+ return t;
+}
+function makeFallbackTexture(){
+ const c=document.createElement("canvas");c.width=1024;c.height=512;const x=c.getContext("2d");
+ x.fillStyle="#123d56";x.fillRect(0,0,c.width,c.height);
+ x.fillStyle="#788c70";
+ const blobs=[[[80,110],[180,60],[240,130],[200,210],[130,250],[95,180]],[[190,260],[250,275],[270,360],[220,450],[180,370]],[[420,90],[520,65],[570,130],[510,180],[450,150]],[[480,180],[570,170],[610,250],[560,350],[500,330],[460,240]],[[570,100],[700,70],[810,120],[780,190],[670,200],[610,160]],[[700,260],[770,280],[800,360],[740,390],[700,330]]];
+ blobs.forEach(p=>{x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill()});
  return new THREE.CanvasTexture(c);
 }
 function init3D(){
  const host=$("globeHost");scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x071522,.025);
  camera=new THREE.PerspectiveCamera(42,host.clientWidth/host.clientHeight,.1,100);camera.position.set(0,1.3,7.5);
- renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;host.prepend(renderer.domElement);
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});const gfx=JSON.parse(localStorage.getItem("sovarion-graphics-v1")||"{\"quality\":\"high\",\"resolution\":\"auto\"}");
+ const pixelCap=gfx.quality==="low"?1:gfx.quality==="medium"?1.25:gfx.quality==="ultra"?2.5:2;
+ renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;host.prepend(renderer.domElement);
  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=3.1;controls.maxDistance=12;controls.autoRotate=true;controls.autoRotateSpeed=.28;
  scene.add(new THREE.AmbientLight(0x8bbbd0,1.5));const sun=new THREE.DirectionalLight(0xffe5bd,2.5);sun.position.set(-4,3,5);scene.add(sun);
- earth=new THREE.Mesh(new THREE.SphereGeometry(earthRadius,96,64),new THREE.MeshStandardMaterial({map:makeEarthTexture(),roughness:.92,metalness:.03}));scene.add(earth);
- const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(2.22,64,48),new THREE.MeshBasicMaterial({color:0x39a9db,transparent:true,opacity:.09,side:THREE.BackSide}));scene.add(atmosphere);
+ const dayMap=loadTexture("earth_atmos_2048.jpg",true);
+ const normalMap=loadTexture("earth_normal_2048.jpg");
+ const specularMap=loadTexture("earth_specular_2048.jpg");
+ const lightsMap=loadTexture("earth_lights_2048.png",true);
+ const earthMaterial=new THREE.MeshStandardMaterial({map:dayMap,normalMap,normalScale:new THREE.Vector2(.48,.48),roughnessMap:specularMap,roughness:.94,metalness:.02,emissiveMap:lightsMap,emissive:new THREE.Color(0x283448),emissiveIntensity:.28});
+ earth=new THREE.Mesh(new THREE.SphereGeometry(earthRadius,160,112),earthMaterial);scene.add(earth);
+ const cloudMap=loadTexture("earth_clouds_1024.png",true);
+ const clouds=new THREE.Mesh(new THREE.SphereGeometry(earthRadius*1.006,128,80),new THREE.MeshStandardMaterial({map:cloudMap,transparent:true,opacity:.22,depthWrite:false,roughness:1}));
+ scene.add(clouds);
+ const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(earthRadius*1.035,96,64),new THREE.MeshBasicMaterial({color:0x4cafe0,transparent:true,opacity:.095,side:THREE.BackSide,blending:THREE.AdditiveBlending}));scene.add(atmosphere);
  const stars=new THREE.BufferGeometry(),positions=[];for(let i=0;i<1700;i++){const v=new THREE.Vector3().randomDirection().multiplyScalar(18+Math.random()*24);positions.push(v.x,v.y,v.z)}stars.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));scene.add(new THREE.Points(stars,new THREE.PointsMaterial({color:0x9bc9df,size:.045,transparent:true,opacity:.75})));
  markerGroup=new THREE.Group();scene.add(markerGroup);raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();syncMarkers();
  $("loading").style.display="none";
- const resize=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)});resize.observe(host);
+ const resize=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap))});resize.observe(host);
  renderer.domElement.addEventListener("pointerdown",onGlobeClick);
  renderer.domElement.addEventListener("pointermove",onGlobeMove);
- function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+ function animate(){requestAnimationFrame(animate);controls.update();clouds.rotation.y+=.000035;renderer.render(scene,camera)}animate();
+}
+function makeVehicleModel(kind,color){
+ const g=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,roughness:.78,metalness:.22}),dark=new THREE.MeshStandardMaterial({color:0x18242b,roughness:.9}),glass=new THREE.MeshStandardMaterial({color:0x5e9aa8,metalness:.35,roughness:.25});
+ const box=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);g.add(m);return m};
+ if(kind==="unit"){
+  box(.12,.09,.23,paint,0,0,0);box(.105,.055,.13,paint,0,.065,-.01);box(.025,.025,.12,dark,0,.09,-.09);
+  for(const side of [-1,1])for(let i=0;i<3;i++){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.018,10),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(side*.067,-.035,-.07+i*.065);g.add(wheel)}
+ }else if(kind==="building"){
+  box(.17,.12,.17,paint,0,.05,0);box(.19,.025,.19,dark,0,.12,0);
+  const mast=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.1,6),dark);mast.position.set(0,.19,0);g.add(mast);
+ }else{
+  box(.055,.035,.2,paint,0,0,0);box(.28,.012,.075,paint,0,.005,0);box(.11,.012,.055,paint,0,.005,-.09);
+  const tail=box(.12,.01,.045,paint,0,.018,.085);tail.rotation.y=0;
+  const canopy=new THREE.Mesh(new THREE.SphereGeometry(.025,10,8),glass);canopy.scale.set(.7,.55,1.4);canopy.position.set(0,.025,-.025);g.add(canopy);
+ }
+ return g;
 }
 function addPin(id,lat,lon,color,radius,label,kind){
- const pos=latLon(lat,lon,earthRadius*1.008),mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,16,12),new THREE.MeshBasicMaterial({color}));
- mesh.position.copy(pos);mesh.userData={id,kind,label,lat,lon};markerGroup.add(mesh);markerMeshes.set(id,mesh);
- const glow=new THREE.Mesh(new THREE.SphereGeometry(radius*2.8,12,10),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.15}));glow.position.copy(pos);glow.userData={id,kind,label,lat,lon};markerGroup.add(glow);markerMeshes.set(id+":glow",glow);
+ const pos=latLon(lat,lon,earthRadius*1.012),model=makeVehicleModel(kind,color);
+ model.position.copy(pos);model.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),pos.clone().normalize());
+ model.scale.setScalar(kind==="building"?.8:kind==="unit"?1.05:.9);
+ model.userData={id,kind,label,lat,lon};model.traverse(o=>{if(o.isMesh)o.userData=model.userData});
+ markerGroup.add(model);markerMeshes.set(id,model);
+ const glow=new THREE.Mesh(new THREE.SphereGeometry(radius*2.5,12,10),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.10,depthWrite:false}));
+ glow.position.copy(pos);glow.userData={id,kind,label,lat,lon};markerGroup.add(glow);markerMeshes.set(id+":glow",glow);
 }
 function syncMarkers(){
  if(!markerGroup)return;while(markerGroup.children.length)markerGroup.remove(markerGroup.children[0]);markerMeshes.clear();unitMeshes.clear();
