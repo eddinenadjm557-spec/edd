@@ -324,7 +324,7 @@
       }
       return true;
     });
-    applyLayers();persistField();
+    applyLayers();
   }
 
   function applyVisualSettings(){
