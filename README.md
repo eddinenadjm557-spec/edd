@@ -56,3 +56,10 @@ This is an early playable prototype, not a finished commercial-scale grand strat
 - The new country selector is a curated starter list, not a complete 195-country dataset; markers indicate capital locations, not accurate national borders.
 - City/port markers are approximate point locations and do not yet include roads, regional boundaries, port geometry or city-level 3D assets.
 - The international AI layer currently generates procedural diplomatic/economic news. Fully autonomous country strategies, elections with polling simulation, and multiplayer synchronization remain future work.
+
+
+### Simulation depth
+- The world layer is designed to stay active across long campaigns instead of showing empty panels.
+- Events are fictional simulation outcomes inspired by real-world systems; they are not live news or real military/economic intelligence.
+- Country coordinates are gameplay map points, not authoritative GIS borders. Accurate polygon borders and a complete city/road/airport dataset are a separate data layer.
+- Graphics modes include Auto, Full HD and 4K UHD render targets. 4K here means a 3840px-class renderer target when the browser/GPU/display can sustain it; it does not imply photorealistic 4K assets or guaranteed native 4K on every device.
