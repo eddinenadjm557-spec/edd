@@ -18,7 +18,9 @@ Alternatively, enable GitHub Pages for this repository and publish the branch/ro
 
 ## Implemented in this build 0.3
 
-- Interactive 3D globe using Globe.gl / Three.js.
+- Interactive 3D globe using Globe.gl / Three.js, with day/night Earth imagery, atmosphere and terrain bump texture.
+- Day/night imagery toggle and three GPU-dependent render pixel-ratio presets (balanced/high/ultra), saved locally.
+- Large-display layout support with a 4K display target; actual resolution and performance depend on the browser, monitor and GPU.
 - World country polygons loaded from a public GeoJSON dataset.
 - Mouse drag rotation, scroll zoom, clickable country selection.
 - Zoom in/out, reset view, auto-rotation toggle.
@@ -47,14 +49,14 @@ Movement is an instant prototype relocation, not a simulated travel order. Count
 
 ## Explicit limitations
 
-This is a foundation prototype, not a complete strategy game. It does **not** yet implement verified real-world country statistics or leaders, all country capitals, city/region maps, realistic military units, combat, diplomacy/treaties, a full economy, research, missions, multiplayer, or a native 4K asset pipeline. The policy desk is a small fictional gameplay simulation, not a real-world government simulator. The legacy map markers and mission progress are illustrative demo data; field-command units and bases are locally saved prototype entities. The map dataset and libraries require an internet connection.
+This is a foundation prototype, not a complete strategy game. It does **not** yet implement verified real-world country statistics or leaders, all country capitals, city/region maps, realistic military units, combat, diplomacy/treaties, a full economy, research, missions, multiplayer, or a native 4K asset pipeline. The available Blue Marble/night Earth imagery is a remote texture and has not been verified as native 4K resolution. The policy desk is a small fictional gameplay simulation, not a real-world government simulator. The legacy map markers and mission progress are illustrative demo data; field-command units and bases are locally saved prototype entities. The map dataset and libraries require an internet connection.
 
 ## Technical notes
 
 - No build step or package installation is required.
 - Globe.gl is loaded from unpkg; world boundaries are fetched from a public GitHub-hosted GeoJSON file.
 - The app uses browser localStorage for local prototype settings only.
-- 4K remains a display/layout target only. The browser/device controls actual rendering resolution; a native 4K art/texture pipeline and graphics quality controls are not implemented.
+- 4K remains a display/layout target, not a claim that every texture is 4K. The globe now has selectable day/night imagery and pixel-ratio quality presets; actual sharpness/performance depend on the remote texture resolution, browser, monitor and GPU. A verified native 4K asset pipeline is still not implemented.
 
 ## Next engineering milestones
 
