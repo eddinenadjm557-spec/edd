@@ -15,9 +15,9 @@ const state={
  country:{name:"الجزائر",flag:"🇩🇿",capital:"الجزائر",sub:"الجمهورية الجزائرية الديمقراطية الشعبية",area:"2.38 مليون كم²"},
  money:2500,population:46.2,stability:74,energy:82,food:76,science:12,month:1,year:2026,
  units:[
-  {id:1,name:"مجموعة حماية العاصمة",type:"قوات برية",lat:36.75,lon:3.05,ready:92,status:"جاهزة"},
-  {id:2,name:"جناح المراقبة الجوية",type:"وحدة جوية",lat:35.7,lon:-0.62,ready:88,status:"دورية"},
-  {id:3,name:"مجموعة الدعم اللوجستي",type:"دعم وإمداد",lat:34.88,lon:-1.32,ready:95,status:"دعم"}
+  {id:1,name:"مجموعة حماية العاصمة",type:"قوات برية",domain:"land",lat:36.75,lon:3.05,ready:92,status:"جاهزة"},
+  {id:2,name:"جناح المراقبة الجوية",type:"وحدة جوية",domain:"air",lat:35.7,lon:-0.62,ready:88,status:"دورية"},
+  {id:3,name:"مجموعة الدعم اللوجستي",type:"دعم وإمداد",domain:"support",lat:34.88,lon:-1.32,ready:95,status:"دعم"}
  ],
  buildings:[{id:1,name:"مركز القيادة الوطني",type:"مقر حكومي",level:1,lat:36.75,lon:3.05}],
  research:[],missions:[{id:1,name:"تحديث البنية التحتية",desc:"رفع كفاءة الطاقة والخدمات الأساسية.",progress:20,reward:420}],
@@ -47,12 +47,17 @@ function render(){
  <div class="card"><h3>ملخص الدولة</h3><p>أدر موارد الدولة، طوّر المؤسسات، ووسّع قدراتك المدنية. كل شهر يغيّر ميزانيتك ومؤشراتك.</p><div class="card-row"><span class="muted">الإيرادات الشهرية</span><b>+185 M$</b></div><div class="card-row"><span class="muted">النفقات الشهرية</span><b>−132 M$</b></div><div class="metric"><i style="width:${state.stability}%"></i></div><small class="muted">الاستقرار الوطني · ${state.stability}%</small></div>
  <div class="card"><h3>قرارات سريعة</h3><p>اختر سياسة وطنية لتحسين الخدمات أو الاقتصاد.</p><button class="action" id="policy">برنامج دعم الخدمات · 120 M$</button></div>
  <div class="card"><h3>العالم المفتوح</h3><p>الكرة الأرضية ثلاثية الأبعاد. اسحب لتدويرها، قرّب لرؤية المناطق، وانقر لتحديد وجهة وحدة مختارة.</p></div>`;
- if(state.selectedTab==="military")host.innerHTML=`<div class="card"><h3>تشكيلات الدولة</h3><p>حدد وحدة ثم انقر على نقطة في الكرة الأرضية لإصدار أمر انتقال داخل المحاكاة.</p><button class="action" id="recruit">＋ تشكيل وحدة جديدة · 220 M$</button></div>`+state.units.map(u=>`<div class="unit"><div><b>${u.name}</b><small>${u.type} · جاهزية ${u.ready}% · ${u.status}</small></div><button data-unit="${u.id}" ${state.selectedUnit===u.id?'disabled':''}>تحديد</button></div>`).join("");
+ if(state.selectedTab==="military")host.innerHTML=`<div class="card"><h3>تشكيلات الدولة</h3><p>حدد وحدة ثم انقر على نقطة في الكرة الأرضية لإصدار أمر انتقال داخل المحاكاة.</p><div class="field"><label for="unitType">نوع التشكيل</label><select id="unitType"><option value="land">قوات برية · 220 M$</option><option value="air">وحدة جوية · 360 M$</option><option value="naval">وحدة بحرية · 420 M$</option><option value="support">دعم وإمداد · 180 M$</option><option value="recon">استطلاع ومراقبة · 260 M$</option></select></div><button class="action" id="recruit">＋ تشكيل الوحدة المختارة</button></div>`+state.units.map(u=>`<div class="unit"><div><b>${u.name}</b><small>${u.type} · جاهزية ${u.ready}% · ${u.status}</small></div><button data-unit="${u.id}" ${state.selectedUnit===u.id?'disabled':''}>تحديد</button></div>`).join("");
  if(state.selectedTab==="construction")host.innerHTML=`<div class="card"><h3>تطوير البنية الوطنية</h3><p>أنشئ منشآت مدنية ولوجستية. تظهر المنشآت على الكرة الأرضية ويمكن اختيارها.</p></div>`+[
  ["قاعدة إمداد","مركز لوجستي يرفع كفاءة الإمداد.",380,"supply"],
  ["محطة طاقة","تزيد إنتاج الطاقة الوطنية.",460,"power"],
+ ["محطة طاقة متجددة","تدعم إنتاج الطاقة النظيفة.",560,"renewable"],
  ["مركز أبحاث","يرفع إنتاج نقاط البحث شهرياً.",520,"lab"],
- ["ميناء تجاري","يدعم النشاط التجاري والاقتصادي.",410,"port"]
+ ["جامعة تقنية","تزيد البحث والمهارات الوطنية.",540,"university"],
+ ["ميناء تجاري","يدعم النشاط التجاري والاقتصادي.",410,"port"],
+ ["مطار مدني","يرفع النقل والخدمات التجارية.",620,"airport"],
+ ["مستشفى وطني","يحسن الصحة والاستقرار الاجتماعي.",480,"hospital"],
+ ["شبكة سكك حديدية","تحسن الربط الداخلي والبنية التحتية.",700,"rail"]
  ].map(([n,d,c,k])=>`<div class="card"><div class="card-row"><h3>${n}</h3><b>${c} M$</b></div><p>${d}</p><button class="action" data-build="${k}" data-name="${n}" data-cost="${c}">إنشاء المنشأة</button></div>`).join("")+`<div class="section-title">المنشآت الحالية</div>`+state.buildings.map(b=>`<div class="unit"><div><b>${b.name}</b><small>${b.type} · المستوى ${b.level}</small></div><span class="muted">مفعّلة</span></div>`).join("");
  if(state.selectedTab==="research")host.innerHTML=`<div class="card"><h3>مختبر التطوير الوطني</h3><p>اختر مشروعاً بحثياً. تتقدم الأبحاث مع مرور الأشهر وتستهلك نقاط البحث والميزانية.</p></div>`+[
  ["الطاقة المتجددة","رفع كفاءة الطاقة وتقليل الاعتماد على الوقود.",180],
@@ -67,7 +72,7 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()
 $("tabContent").addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  if(b.id==="policy"){if(spend(120)){state.stability=Math.min(99,state.stability+4);state.population+=.1;log("أُطلق برنامج دعم الخدمات العامة.");render()}return}
- if(b.id==="recruit"){if(spend(220)){const u={id:Date.now(),name:"وحدة وطنية "+(state.units.length+1),type:"قوات برية",lat:33+Math.random()*5,lon:-2+Math.random()*7,ready:100,status:"جاهزة"};state.units.push(u);state.selectedUnit=u.id;log("تم تشكيل "+u.name+".");render();syncMarkers()}return}
+ if(b.id==="recruit"){const choice=$("unitType")?.value||"land";const specs={land:{type:"قوات برية",domain:"land",cost:220},air:{type:"وحدة جوية",domain:"air",cost:360},naval:{type:"وحدة بحرية",domain:"naval",cost:420},support:{type:"دعم وإمداد",domain:"support",cost:180},recon:{type:"استطلاع ومراقبة",domain:"recon",cost:260}};const spec=specs[choice]||specs.land;if(!spend(spec.cost))return;const u={id:Date.now(),name:spec.type+" "+(state.units.length+1),type:spec.type,domain:spec.domain,lat:33+Math.random()*5,lon:-2+Math.random()*7,ready:100,status:"جاهزة"};state.units.push(u);state.selectedUnit=u.id;log("تم تشكيل "+u.name+" بتكلفة "+spec.cost+" M$.");render();syncMarkers();return}
  if(b.dataset.unit){state.selectedUnit=Number(b.dataset.unit);toast("تم تحديد الوحدة. انقر على الخريطة لاختيار وجهة.");return}
  if(b.dataset.build){const cost=Number(b.dataset.cost);if(spend(cost)){const building={id:Date.now(),name:b.dataset.name,type:b.dataset.build,level:1,lat:29+Math.random()*12,lon:-5+Math.random()*13};state.buildings.push(building);log("بدأ إنشاء "+building.name+".");render();syncMarkers()}return}
  if(b.dataset.research){if(state.science<8){toast("تحتاج إلى 8 نقاط بحث.");return}if(spend(Number(b.dataset.cost))){state.science-=8;state.research.push(b.dataset.research);log("بدأ مشروع بحث: "+b.dataset.research+".");render()}return}
@@ -80,15 +85,15 @@ function updateStrategicSimulation(){
  state.stability=Math.max(10,Math.min(99,state.stability-domesticShock));
  state.population=Math.max(1,state.population+(state.stability>70?.08:-.02));
  state.money=Math.max(0,state.money+(state.stability>65?12:-25));
- state.energy=Math.max(0,Math.min(100,state.energy+(state.buildings.filter(b=>b.type==="power").length*2)));
+ state.energy=Math.max(0,Math.min(100,state.energy+(state.buildings.filter(b=>b.type==="power"||b.type==="renewable").length*2)));\n state.stability=Math.min(99,state.stability+state.buildings.filter(b=>b.type==="hospital").length*.5);\n state.science+=state.buildings.filter(b=>b.type==="university").length;\n state.money+=state.buildings.filter(b=>b.type==="airport"||b.type==="rail").length*8;
  state.food=Math.max(0,Math.min(100,state.food+(state.buildings.filter(b=>b.type==="supply").length*2)));
  state.missions.forEach(m=>{if(m.name.includes("البنية"))m.progress=Math.min(95,m.progress+7)});
 }
 function endMonth(){
  state.month++;if(state.month>12){state.month=1;state.year++}
- const income=185+state.buildings.filter(b=>b.type==="port").length*24;
+ const income=185+state.buildings.filter(b=>b.type==="port"||b.type==="airport").length*24+state.buildings.filter(b=>b.type==="rail").length*8;
  const expense=132+state.units.length*8+state.buildings.length*5;
- state.money+=income-expense;state.energy=Math.max(0,Math.min(100,state.energy+state.buildings.filter(b=>b.type==="power").length*8-2));
+ state.money+=income-expense;state.energy=Math.max(0,Math.min(100,state.energy+state.buildings.filter(b=>b.type==="power"||b.type==="renewable").length*8-2));
  state.food=Math.max(0,Math.min(100,state.food+(state.research.includes("الزراعة الذكية")?3:0)-1));
  state.science+=2+state.buildings.filter(b=>b.type==="lab").length*3;
  updateStrategicSimulation();
@@ -198,7 +203,7 @@ function addPin(id,lat,lon,color,radius,label,kind){
 }
 function syncMarkers(){
  if(!markerGroup)return;while(markerGroup.children.length)markerGroup.remove(markerGroup.children[0]);markerMeshes.clear();unitMeshes.clear();
- state.units.forEach(u=>{addPin("unit:"+u.id,u.lat,u.lon,0x5ce6c9,.045,u.name,"unit");unitMeshes.set(u.id,markerMeshes.get("unit:"+u.id))});
+ state.units.forEach(u=>{const kind=u.domain==="air"?"air-unit":u.domain==="naval"?"naval-unit":u.domain==="support"||u.domain==="recon"?"support-unit":"unit";const color=u.domain==="air"?0x83c9ff:u.domain==="naval"?0x72b9e9:u.domain==="support"||u.domain==="recon"?0xe7c878:0x5ce6c9;addPin("unit:"+u.id,u.lat,u.lon,color,.045,u.name,kind);unitMeshes.set(u.id,markerMeshes.get("unit:"+u.id))});
  state.buildings.forEach(b=>addPin("building:"+b.id,b.lat,b.lon,0xe9bd67,.055,b.name,"building"));
  (state.worldPlaces||[]).forEach(p=>addPin("world:"+p.id,p.lat,p.lon,p.color||0x6bd8e7,.045,p.name,"world-place"));
  if(state.target)addPin("target",state.target.lat,state.target.lon,0xff7777,.05,"الوجهة المحددة","target");
@@ -207,7 +212,7 @@ function onGlobeMove(e){const rect=renderer.domElement.getBoundingClientRect();m
 function onGlobeClick(e){
  const rect=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-rect.left)/rect.width)*2-1;mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(mouse,camera);
  const objects=[...markerMeshes.values()];const markerHit=raycaster.intersectObjects(objects);
- if(markerHit.length){const d=markerHit[0].object.userData;if(d.kind==="world-place"){window.dispatchEvent(new CustomEvent("sovarion:place-selected",{detail:d}));return}if(d.kind==="unit"){state.selectedUnit=Number(d.id.split(":")[1]);setTab("military");toast("تم تحديد "+d.label);return}if(d.kind==="building"){toast(d.label+" · منشأة وطنية");return}}
+ if(markerHit.length){const d=markerHit[0].object.userData;if(d.kind==="world-place"){window.dispatchEvent(new CustomEvent("sovarion:place-selected",{detail:d}));return}if(["unit","air-unit","naval-unit","support-unit"].includes(d.kind)){state.selectedUnit=Number(d.id.split(":")[1]);setTab("military");toast("تم تحديد "+d.label);return}if(d.kind==="building"){toast(d.label+" · منشأة وطنية");return}}
  const hit=raycaster.intersectObject(earth);if(!hit.length)return;
  const p=hit[0].point.clone().normalize();const lat=90-Math.acos(THREE.MathUtils.clamp(p.y,-1,1))*180/Math.PI;const lon=((Math.atan2(p.z,-p.x)*180/Math.PI+540)%360)-180;
  const u=state.units.find(x=>x.id===state.selectedUnit);if(!u){toast("حدد وحدة أولاً من لوحة القوات.");return}
@@ -229,7 +234,7 @@ function updateGraphicsSettings(){
 resolutionSelect?.addEventListener("change",updateGraphicsSettings);
 qualitySelect?.addEventListener("change",updateGraphicsSettings);
 adaptiveToggle?.addEventListener("change",updateGraphicsSettings);
-function moveUnits(){state.units.forEach(u=>{if(!u.target)return;const a=latLon(u.lat,u.lon,1),b=latLon(u.target.lat,u.target.lon,1);const next=a.lerp(b,.22).normalize();u.lat=90-Math.acos(THREE.MathUtils.clamp(next.y,-1,1))*180/Math.PI;u.lon=((Math.atan2(next.z,-next.x)*180/Math.PI+540)%360)-180;if(a.distanceTo(b)<.025){u.lat=u.target.lat;u.lon=u.target.lon;u.target=null;u.status="وصلت إلى الوجهة";log("وصلت الوحدة إلى الوجهة المحددة.")}});syncMarkers()}
+function moveUnits(){state.units.forEach(u=>{if(!u.target)return;const a=latLon(u.lat,u.lon,1),b=latLon(u.target.lat,u.target.lon,1);const speed=u.domain==="air"?.34:u.domain==="naval"?.18:u.domain==="recon"?.28:.22;const next=a.lerp(b,speed).normalize();u.lat=90-Math.acos(THREE.MathUtils.clamp(next.y,-1,1))*180/Math.PI;u.lon=((Math.atan2(next.z,-next.x)*180/Math.PI+540)%360)-180;if(a.distanceTo(b)<.025){u.lat=u.target.lat;u.lon=u.target.lon;u.target=null;u.status="وصلت إلى الوجهة";log("وصلت الوحدة إلى الوجهة المحددة.")}});syncMarkers()}
 function tickMovement(){let moving=state.units.some(u=>u.target);if(moving){moveUnits();save()}}
 
 window.sovarionWorld={
