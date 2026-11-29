@@ -55,7 +55,7 @@
       </section>
 
       <aside class="right-column">
-        <section class="panel country-panel">
+        <section class="panel country-panel" data-system-panel="world">
           <div class="panel-heading"><span>SELECTED NATION</span><span class="live-tag">OVERVIEW</span></div>
           <div class="country-identity"><div class="country-flag" id="selected-flag">🇩🇿</div><div><h2 id="selected-country">Algeria</h2><small id="selected-region">NORTH AFRICA · PLAYER NATION</small></div></div>
           <div class="country-stats">
@@ -65,18 +65,18 @@
             <div><small>DATA SOURCE</small><b>World GeoJSON</b></div>
           </div>
           <button class="primary-button" id="focus-country">FOCUS ON NATION <span>↗</span></button>
-          <p class="muted-note">Country selection is interactive. Detailed population, economy and military figures are not connected yet.</p>
+          <p class="muted-note">Country selection is interactive. Country identity is mapped; economic and political indicators are simulated gameplay values, not verified national statistics.</p>
         </section>
 
-        <section class="panel force-panel">
+        <section class="panel force-panel" data-system-panel="military">
           <div class="panel-heading"><span>FIELD COMMAND</span><span class="eyebrow" id="force-count">0 UNITS</span></div>
           <div class="force-actions"><button class="small-action" id="create-unit">＋ CREATE UNIT</button><button class="small-action" id="create-base">＋ BUILD BASE</button></div>
           <div class="force-selection" id="force-selection">No unit selected. Create a unit to begin.</div>
           <button class="primary-button move-button" id="move-unit" disabled>MOVE SELECTED UNIT <span>↗</span></button>
           <div class="unit-list" id="unit-list"><small class="empty-units">No field units deployed</small></div>
-          <p class="muted-note">Prototype command layer: movement is direct map relocation, not pathfinding or combat.</p>
+          <p class="muted-note">Movement orders animate over simulation time. Advanced pathfinding, combat resolution and logistics remain under development.</p>
         </section>
-        <section class="panel government-panel">
+        <section class="panel government-panel" data-system-panel="politics" hidden>
           <div class="panel-heading"><span>GOVERNMENT & POLICY</span><span class="eyebrow">SIMULATION</span></div>
           <div class="gov-country" id="gov-country">ALGERIA</div>
           <div class="gov-metrics">
@@ -87,13 +87,45 @@
           <div class="policy-actions"><button data-policy="reform">PUBLIC REFORM <small>−$3B · stability +</small></button><button data-policy="tax">RAISE TAX <small>+$5B · approval −</small></button><button data-policy="defense">DEFENCE BUDGET <small>−$6B · readiness +</small></button></div>
           <p class="muted-note">These are fictional balancing values for gameplay, not verified national statistics or real government decisions.</p>
         </section>
-        <section class="panel mission-panel">
+        <section class="panel system-panel" data-system-panel="economy" hidden>
+          <div class="panel-heading"><span>NATIONAL ECONOMY</span><span class="eyebrow">SANDBOX MODEL</span></div>
+          <div class="gov-country" id="economy-country">ECONOMIC OVERVIEW</div>
+          <div class="gov-metrics">
+            <div><small>GDP · MODEL</small><b id="econ-gdp">$0B</b></div><div><small>INFLATION</small><b id="econ-inflation">0%</b></div>
+            <div><small>UNEMPLOYMENT</small><b id="econ-unemployment">0%</b></div><div><small>INDUSTRY</small><b id="econ-industry">0/100</b></div>
+            <div><small>ENERGY CAPACITY</small><b id="econ-energy">0/100</b></div><div><small>FOOD SECURITY</small><b id="econ-food">0/100</b></div>
+          </div>
+          <div class="panel-heading subheading"><span>PUBLIC INVESTMENT</span><span class="eyebrow">COSTS FROM TREASURY</span></div>
+          <div class="policy-actions"><button data-economy="industry">INDUSTRY <small>−$4B · capacity +</small></button><button data-economy="energy">ENERGY <small>−$3B · supply +</small></button><button data-economy="food">AGRICULTURE <small>−$2B · food +</small></button></div>
+          <p class="muted-note">Illustrative gameplay indicators, not real-time national accounts. Daily income and indicators evolve with simulation time.</p>
+        </section>
+        <section class="panel system-panel" data-system-panel="diplomacy" hidden>
+          <div class="panel-heading"><span>DIPLOMATIC DESK</span><span class="eyebrow" id="diplomacy-status">0 ACTIVE AGREEMENTS</span></div>
+          <div class="gov-country" id="diplomacy-country">ALGERIA</div>
+          <div class="treaty-list" id="treaty-list">No agreements signed</div>
+          <div class="panel-heading subheading"><span>INITIATE NEGOTIATIONS</span><span class="eyebrow">SANDBOX ONLY</span></div>
+          <div class="policy-actions"><button data-diplomacy="trade">TRADE AGREEMENT <small>Economic cooperation</small></button><button data-diplomacy="pact">NON-AGGRESSION <small>Mutual restraint</small></button><button data-diplomacy="climate">SCIENCE ACCORD <small>Research cooperation</small></button></div>
+          <p class="muted-note">Treaties are local game-state records. No real government or external service is contacted.</p>
+        </section>
+        <section class="panel system-panel" data-system-panel="research" hidden>
+          <div class="panel-heading"><span>RESEARCH & DEVELOPMENT</span><span class="eyebrow">TECH TREE FOUNDATION</span></div>
+          <div class="gov-country" id="research-country">ALGERIA</div>
+          <div class="research-card"><b id="research-project">No active project</b><strong id="research-progress">—</strong><div class="progress-track"><span id="research-bar" style="width:0%"></span></div></div>
+          <button class="primary-button" id="start-research">START ADVANCED MATERIALS PROJECT <span>−$5B</span></button>
+          <div class="panel-heading subheading"><span>COMPLETED TECHNOLOGIES</span></div><div class="treaty-list" id="research-completed">No completed research</div>
+          <p class="muted-note">Research advances by simulated days. This is an abstract technology system, not engineering instructions.</p>
+        </section>
+        <section class="panel system-panel" data-system-panel="world">
+          <div class="panel-heading"><span>WORLD INTELLIGENCE</span><span class="eyebrow">SIMULATION FEED</span></div>
+          <div id="world-events" class="event-list"><small class="muted-note">Awaiting world reports…</small></div>
+        </section>
+        <section class="panel mission-panel" data-system-panel="world">
           <div class="panel-heading"><span>ACTIVE DIRECTIVES</span><span class="eyebrow" id="mission-count">02 ACTIVE</span></div>
           <article class="mission-card"><div class="mission-symbol">⌖</div><div class="mission-copy"><b>Establish world overview</b><small>Explore the global map</small><div class="progress-track"><span style="width:65%"></span></div><small class="progress-label">65% · DEMO PROGRESS</small></div></article>
           <article class="mission-card"><div class="mission-symbol">⌬</div><div class="mission-copy"><b>Map control systems</b><small>Test zoom and country selection</small><div class="progress-track"><span id="mission-progress" style="width:20%"></span></div><small class="progress-label" id="mission-progress-label">20% · DEMO PROGRESS</small></div></article>
         </section>
 
-        <section class="panel time-panel">
+        <section class="panel time-panel" data-system-panel="world">
           <div class="panel-heading"><span>SIMULATION TIME</span><span class="eyebrow">LOCAL SANDBOX</span></div>
           <div class="time-display"><b id="day-display">DAY 001</b><strong id="time-display">08:00</strong></div>
           <div class="time-controls"><button data-speed="0" class="time-button">Ⅱ</button><button data-speed="1" class="time-button active">▶</button><button data-speed="2" class="time-button">▶▶</button><button data-speed="4" class="time-button">▶▶▶</button></div>
@@ -101,7 +133,7 @@
         </section>
       </aside>
     </main>
-    <footer class="footerbar"><span>SOVARION™ <b>WORLD COMMAND PROTOTYPE</b></span><span id="resolution-label">4K DISPLAY TARGET · GPU DEPENDENT</span><span>BUILD 0.3.0 · WORLD GOVERNANCE</span></footer>
+    <footer class="footerbar"><span>SOVARION™ <b>GLOBAL STRATEGY SANDBOX</b></span><span id="resolution-label">4K DISPLAY TARGET · GPU DEPENDENT</span><span>BUILD 0.4.0 · STRATEGIC SYSTEMS</span></footer>
   </div>
 
   <dialog id="help-dialog" class="help-dialog"><form method="dialog"><div class="panel-heading"><span>MAP CONTROLS</span><button class="icon-button" aria-label="Close">×</button></div><div class="help-grid"><p><kbd>DRAG</kbd><span>Rotate the globe</span></p><p><kbd>SCROLL</kbd><span>Zoom in / out</span></p><p><kbd>CLICK</kbd><span>Select a country</span></p><p><kbd>1–6</kbd><span>Switch command sections</span></p><p><kbd>SPACE</kbd><span>Pause / resume prototype clock</span></p><p><kbd>ESC</kbd><span>Close this panel</span></p></div><p class="muted-note">This is the first interactive foundation build. The map and controls work; strategic systems shown as placeholders are not yet implemented.</p><button class="primary-button">UNDERSTOOD</button></form></dialog>
