@@ -107,7 +107,7 @@ function endMonth(){
  log("بدأ شهر جديد. صافي الميزانية: "+(income-expense)+" M$.");render();save();window.dispatchEvent(new CustomEvent("sovarion:month"));window.dispatchEvent(new CustomEvent("sovarion:modern-month"));
 }
 $("endTurn").addEventListener("click",endMonth);
-function save(){localStorage.setItem("sovarion-save-v1",JSON.stringify(state));toast("تم حفظ تقدم الحملة.");}
+function save(){try{localStorage.setItem("sovarion-save-v1",JSON.stringify(state));return true}catch(e){console.warn("Campaign save failed",e);toast("تعذر حفظ الحملة؛ تحقق من مساحة المتصفح.");return false}}
 function load(){try{const s=JSON.parse(localStorage.getItem("sovarion-save-v1"));if(s){Object.assign(state,s)}}catch(e){console.warn("Save load failed",e)}}
 load();
 
@@ -228,9 +228,9 @@ function onGlobeClick(e){
 }
 function focusAlgeria(){if(!camera)return;const p=latLon(28,2.5,7.2);camera.position.copy(p);controls.target.set(0,0,0);controls.update()}
 $("focusHome").addEventListener("click",focusAlgeria);
-$("zoomIn").addEventListener("click",()=>{camera.position.multiplyScalar(.82);controls.update()});
-$("zoomOut").addEventListener("click",()=>{camera.position.multiplyScalar(1.2);controls.update()});
-$("resetView").addEventListener("click",()=>{camera.position.set(0,1.3,7.5);controls.target.set(0,0,0);controls.update()});
+$("zoomIn").addEventListener("click",()=>{if(!camera||!controls)return;camera.position.multiplyScalar(.82);controls.update()});
+$("zoomOut").addEventListener("click",()=>{if(!camera||!controls)return;camera.position.multiplyScalar(1.2);controls.update()});
+$("resetView").addEventListener("click",()=>{if(!camera||!controls)return;camera.position.set(0,1.3,7.5);controls.target.set(0,0,0);controls.update()});
 const resolutionSelect=$("resolutionMode"),qualitySelect=$("qualityMode"),adaptiveToggle=$("adaptiveMode");
 if(resolutionSelect)resolutionSelect.value=gfx.resolution||"auto";
 if(qualitySelect)qualitySelect.value=gfx.quality||"high";
@@ -251,10 +251,10 @@ window.sovarionWorld={
  focusPlace:(lat,lon)=>{if(!camera||!controls)return;const p=latLon(lat,lon,7.2);camera.position.copy(p);controls.target.set(0,0,0);controls.update();},
  event:(message)=>{log(message);save();},
  getState:()=>JSON.parse(JSON.stringify(state)),
- loadState:(snapshot)=>{if(!snapshot||typeof snapshot!=="object")return false;Object.assign(state,snapshot);state.units=Array.isArray(snapshot.units)?snapshot.units:[];state.buildings=Array.isArray(snapshot.buildings)?snapshot.buildings:[];state.events=Array.isArray(snapshot.events)?snapshot.events:[];state.research=Array.isArray(snapshot.research)?snapshot.research:[];state.missions=Array.isArray(snapshot.missions)?snapshot.missions:[];render();syncMarkers();save();return true;},
+ loadState:(snapshot)=>{if(!snapshot||typeof snapshot!=="object")return false;Object.assign(state,snapshot);state.units=Array.isArray(snapshot.units)?snapshot.units:[];state.buildings=Array.isArray(snapshot.buildings)?snapshot.buildings:[];state.events=Array.isArray(snapshot.events)?snapshot.events:[];state.research=Array.isArray(snapshot.research)?snapshot.research:[];state.missions=Array.isArray(snapshot.missions)?snapshot.missions:[];state.selectedTab=["overview","military","construction","research","missions"].includes(snapshot.selectedTab)?snapshot.selectedTab:"overview";if(state.country){$("countryName").textContent=state.country.name||"الجزائر";$("countryFlag").textContent=state.country.flag||"🇩🇿";$("countrySub").textContent=state.country.sub||"";$("capital").textContent=state.country.capital||"—";$("area").textContent=state.country.area||"—";}render();syncMarkers();save();return true;},
  applyEffects:(delta)=>{Object.assign(state,delta);render();save();},
  save
 };
 
-init3D();setInterval(tickMovement,1100);render();
+try{init3D()}catch(error){console.error("SOVARION 3D initialization failed",error);const loading=$("loading");if(loading)loading.textContent="تعذر تشغيل العرض ثلاثي الأبعاد على هذا الجهاز. يمكنك تجربة متصفح حديث وتفعيل تسريع الرسوميات.";toast("تعذر تشغيل الكرة الأرضية ثلاثية الأبعاد.");}setInterval(tickMovement,1100);render();
 window.addEventListener("beforeunload",()=>localStorage.setItem("sovarion-save-v1",JSON.stringify(state)));
