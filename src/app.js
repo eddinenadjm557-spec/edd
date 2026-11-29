@@ -148,11 +148,11 @@
   function handleGlobeClick(lat,lng){if(state.placementMode!=="move")return;const unit=state.units.find(u=>u.id===state.selectedUnitId);if(!unit)return;state.routes.push({startLat:unit.lat,startLng:unit.lng,endLat:lat,endLng:lng});state.activeOrders=state.activeOrders.filter(order=>order.unitId!==unit.id);state.activeOrders.push({unitId:unit.id,startLat:unit.lat,startLng:unit.lng,endLat:lat,endLng:lng,progress:0});state.placementMode=null;applyLayers();persistField();notify(unit.name+" movement order issued · progress advances with simulation time")}
 
   function stableSeed(text){let n=2166136261;for(let i=0;i<text.length;i++){n^=text.charCodeAt(i);n=Math.imul(n,16777619)}return n>>>0}
-  function governmentFor(name){if(!state.governments[name]){const seed=stableSeed(name);state.governments[name]={treasury:Math.round(35+(seed%650)/10),stability:45+(seed%46),approval:35+((seed>>>7)%56),taxRate:18+((seed>>>13)%16),readiness:20+((seed>>>19)%61),turns:0,electionCountdown:365,electionCount:0,crisisActive:false}}return state.governments[name]}
-  function renderGovernment(){const name=countryName(state.selected),g=governmentFor(name);$("gov-country").textContent=name.toUpperCase();$("gov-treasury").textContent="$"+g.treasury.toFixed(1)+"B";$("gov-stability").textContent=g.stability+"/100";$("gov-approval").textContent=g.approval+"/100";$("gov-tax").textContent=g.taxRate+"%";$("gov-readiness").textContent=g.readiness+"/100";$("gov-turns").textContent="POLICY CYCLES "+g.turns}
+  function governmentFor(name){if(!state.governments[name]){const seed=stableSeed(name);state.governments[name]={treasury:Math.round(35+(seed%650)/10),stability:45+(seed%46),approval:35+((seed>>>7)%56),taxRate:18+((seed>>>13)%16),readiness:20+((seed>>>19)%61),turns:0,electionCountdown:365,electionCount:0,crisisActive:false,administration:["Civic Coalition","National Development Party","Republican Alliance","Social Democratic Front"][seed%4],opposition:["National Renewal Front","Reform Movement","Unity Alliance","People's Coalition"][(seed>>>5)%4]}}return state.governments[name]}
+  function renderGovernment(){const name=countryName(state.selected),g=governmentFor(name);$("gov-country").textContent=name.toUpperCase();$("gov-administration").textContent=g.administration||"Current administration";$("election-status").textContent="NEXT ELECTION · "+(g.electionCountdown??365)+" DAYS · "+(g.electionCount||0)+" HELD";$("gov-treasury").textContent="$"+g.treasury.toFixed(1)+"B";$("gov-stability").textContent=g.stability+"/100";$("gov-approval").textContent=g.approval+"/100";$("gov-tax").textContent=g.taxRate+"%";$("gov-readiness").textContent=g.readiness+"/100";$("gov-turns").textContent="POLICY CYCLES "+g.turns}
   function callElection(){
     const name=countryName(state.selected),g=governmentFor(name),turnout=Math.round(48+(stableSeed(name+"-vote-"+state.day)%43)),support=Math.max(0,Math.min(100,Math.round(g.approval*.72+g.stability*.18+(stableSeed(name+"-ballot")%11)-5))),won=support>=50;
-    g.electionCount=(g.electionCount||0)+1;g.electionCountdown=365;g.approval=Math.max(0,Math.min(100,g.approval+(won?2:-3)));g.stability=Math.max(0,Math.min(100,g.stability+(won?3:-6)));g.turns++;
+    if(!won){const former=g.administration;g.administration=g.opposition;g.opposition=former}g.electionCount=(g.electionCount||0)+1;g.electionCountdown=365;g.approval=Math.max(0,Math.min(100,g.approval+(won?2:-3)));g.stability=Math.max(0,Math.min(100,g.stability+(won?3:-6)));g.turns++;
     addWorldEvent(name+(won?" election: government re-elected":" election: change of government"),"Simulated result: "+support+"% mandate score · "+turnout+"% turnout. This is an in-game outcome, not a real election result.","ELECTION");
     renderGovernment();persistField();notify(won?"Administration wins the simulated election":"Government changes in the simulated election");
   }
@@ -197,8 +197,9 @@
       g.treasury=Number(Math.max(0,g.treasury+income-1.1).toFixed(1));g.turns++;
       g.electionCountdown=Math.max(0,(g.electionCountdown??365)-1);
       if(g.electionCountdown===0){
-        const result=g.approval>=50?"incumbent administration renewed its mandate":"opposition coalition wins the simulated election";
-        g.electionCount=(g.electionCount||0)+1;g.electionCountdown=365;g.stability=Math.max(10,Math.min(100,g.stability+(g.approval>=50?2:-5)));
+        const won=g.approval>=50,result=won?"incumbent administration renewed its mandate":"opposition coalition wins the simulated election";
+        if(!won){const former=g.administration;g.administration=g.opposition;g.opposition=former}
+        g.electionCount=(g.electionCount||0)+1;g.electionCountdown=365;g.stability=Math.max(10,Math.min(100,g.stability+(won?2:-5)));
         if(name===countryName(state.selected)||stableSeed(name+"-election-"+state.day)%13===0)addWorldEvent(name+": "+result,"A sandbox election was resolved from the simulated public approval score.","ELECTION");
       }
       s.gdp=Math.max(10,Number((s.gdp*(1+(s.industry-50)/10000-(s.inflation-3)/5000)).toFixed(2)));
