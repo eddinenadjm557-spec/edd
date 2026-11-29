@@ -277,15 +277,14 @@
   }
 
   function applyResearchEffect(name, s) {
-    const effect = s.research.effect;
+    const effect = s.research.effect, g = api.governmentFor(name);
     if (effect === "industry") s.industry = clamp(s.industry + 8, 0, 100);
     if (effect === "energy") s.energy = clamp(s.energy + 10, 0, 100);
-    if (effect === "supply") selectedUnits().forEach(u => u.supply = clamp((u.supply ?? 100) + 25, 0, 100));
-    if (effect === "air") gov().readiness = clamp(gov().readiness + 8, 0, 100);
-    if (effect === "naval") gov().readiness = clamp(gov().readiness + 8, 0, 100);
-    if (effect === "stability") gov().stability = clamp(gov().stability + 8, 0, 100);
-    if (effect === "ai") ADV.doctrine = "balanced";
-    if (effect === "prestige") gov().approval = clamp(gov().approval + 5, 0, 100);
+    if (effect === "supply") state().units.filter(u => u.owner === name || (!u.owner && name === nation())).forEach(u => u.supply = clamp((u.supply ?? 100) + 25, 0, 100));
+    if (effect === "air" || effect === "naval") g.readiness = clamp(g.readiness + 8, 0, 100);
+    if (effect === "stability") g.stability = clamp(g.stability + 8, 0, 100);
+    if (effect === "ai") s.ai.initiative = clamp((s.ai.initiative || 50) + 10, 0, 100);
+    if (effect === "prestige") g.approval = clamp(g.approval + 5, 0, 100);
     s.research.completed.push(name);
     s.research.active = null;
     s.research.progress = 0;
@@ -548,6 +547,16 @@
   refresh();
 
   window.addEventListener("sovarion:day", e => onDay(Number(e.detail?.day || 0)));
+  window.addEventListener("sovarion:research-completed", e => {
+    const detail=e.detail||{}, country=detail.country, project=detail.project;
+    if(!country||!project)return;
+    const profile=api.systemFor(country);
+    if(profile.research.active!==project)return;
+    applyResearchEffect(project,profile);
+    event(country+" completes "+project,"Research effects unlocked in the strategy sandbox.","RESEARCH");
+    persist();api.persistField();
+    if(country===nation()){api.renderGovernment();api.renderSystems();refresh();}
+  });
   window.addEventListener("sovarion:selected", refresh);
   window.addEventListener("sovarion:refresh", refresh);
 
