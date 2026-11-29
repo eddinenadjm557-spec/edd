@@ -74,6 +74,7 @@ $("tabContent").addEventListener("click",e=>{
  if(b.dataset.mission){const m=state.missions.find(x=>x.id===Number(b.dataset.mission));if(m){m.progress=Math.min(100,m.progress+40);if(m.progress===100){state.money+=m.reward;state.missions=state.missions.filter(x=>x.id!==m.id);log("اكتملت المهمة: "+m.name+" · استلمت المكافأة.");}else log("تقدم العمل في مهمة "+m.name+".");render()}return}
 });
 function spend(n){if(state.money<n){toast("لا توجد أموال كافية.");return false}state.money-=n;return true}
+window.sovarionEconomy={spend,add:(n)=>{state.money+=n;renderStats();save();},getMoney:()=>state.money};
 function endMonth(){
  state.month++;if(state.month>12){state.month=1;state.year++}
  const income=185+state.buildings.filter(b=>b.type==="port").length*24;
