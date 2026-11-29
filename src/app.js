@@ -155,10 +155,10 @@
     const day=state.earthStyle==="day";
     state.globe.globeImageUrl(day?"https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg":"https://unpkg.com/three-globe/example/img/earth-night.jpg");
     state.globe.bumpImageUrl("https://unpkg.com/three-globe/example/img/earth-topology.png");
-    state.globe.showAtmosphere(true).atmosphereColor(day?"#6eb9e7":"#4b91b5").atmosphereAltitude(day?.13:.17);
+    state.globe.showAtmosphere(true).atmosphereColor(day?"#6eb9e7":"#4b91b5").atmosphereAltitude(day ? 0.13 : 0.17);
     state.globe.polygonCapColor(f=>f===state.selected?"rgba(214,182,109,.46)":(day?"rgba(27,76,104,.20)":"rgba(30,75,103,.27)"));
     const caps={balanced:1,high:1.5,ultra:2};
-    try{const renderer=state.globe.renderer();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,caps[state.quality]||1.5)}catch(error){console.warn("Graphics quality setting unavailable",error)}
+    try{const renderer=state.globe.renderer();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,caps[state.quality]||1.5))}catch(error){console.warn("Graphics quality setting unavailable",error)}
     $("earth-style-toggle").textContent=day?"☀ DAY":"☾ NIGHT";
     $("earth-style-toggle").classList.toggle("selected",day);
     $("quality-toggle").textContent=state.quality.toUpperCase();
