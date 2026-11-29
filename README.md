@@ -16,6 +16,13 @@ A playable browser-based strategy prototype, not a design-only specification.
 - Local campaign save/load using browser localStorage.
 - Responsive Arabic RTL command interface.
 
+## Added gameplay systems
+- Government cabinet with upgradeable ministries and national policy choices.
+- Diplomacy with six fictional counterpart states, relationship scores, talks and alliance proposals.
+- Trade agreements that generate recurring income and are connected to the campaign treasury.
+- Administrative development screen listing all 58 Algerian wilayas with local projects and search.
+- Expansion decisions persist independently in localStorage and use the core campaign economy.
+
 ## Current limitations
 - The globe uses a generated stylized continent illustration, not GIS-accurate political boundaries or satellite imagery.
 - Algeria is the only playable country in this first prototype. Accurate country borders, Algeria's administrative boundaries, multiplayer, server saves and realistic 3D vehicle/building assets are not implemented yet.
