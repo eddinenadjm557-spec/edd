@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { globe:null, countries:[], selected:null, rotation:true, speed:1, minutes:480, day:1, layers:{borders:true,labels:false,units:true,bases:true}, units:[], bases:[], routes:[], selectedUnitId:null, placementMode:null, nextEntityId:1, governments:{}, timer:null };
+  const state = { globe:null, countries:[], selected:null, rotation:true, speed:1, minutes:480, day:1, layers:{borders:true,labels:false,units:true,bases:true}, units:[], bases:[], routes:[], selectedUnitId:null, placementMode:null, nextEntityId:1, governments:{}, earthStyle:"day", quality:"high", timer:null };
   const DEMO_MARKERS = [
     {lat:36.75,lng:3.05,size:0.55,color:"#e6b96d",label:"ALGIERS · DEMO COMMAND"},
     {lat:35.70,lng:-0.63,size:0.38,color:"#62c4a0",label:"ORAN · DEMO BASE"},
@@ -60,7 +60,7 @@
     $("country-chip").querySelector(".flag").textContent=meta.flag;
     $("country-chip").querySelector("b").textContent=name.toUpperCase();
     $("map-coordinates").innerHTML=name.toUpperCase()+" <span>·</span> SELECTED";
-    if(state.globe){state.globe.polygonAltitude(f=>f===feature?0.075:0.012);state.globe.polygonCapColor(f=>f===feature?"rgba(214,182,109,.42)":"rgba(30,75,103,.27)");}
+    if(state.globe){state.globe.polygonAltitude(f=>f===feature?0.075:0.012);state.globe.polygonCapColor(f=>f===feature?"rgba(214,182,109,.42)":(state.earthStyle==="day"?"rgba(27,76,104,.20)":"rgba(30,75,103,.27)"));}
     $("mission-progress").style.width=name==="Algeria"?"45%":"30%";
     $("mission-progress-label").textContent="UPDATED · DEMO INTERACTION";
   }
@@ -104,7 +104,7 @@
     state.globe=Globe()(document.getElementById("globe"))
       .width($("globe").clientWidth).height($("globe").clientHeight)
       .backgroundColor("rgba(0,0,0,0)")
-      .globeImageUrl("https://unpkg.com/three-globe/example/img/earth-night.jpg")
+      .globeImageUrl("https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg")
       .bumpImageUrl("https://unpkg.com/three-globe/example/img/earth-topology.png")
       .showAtmosphere(true).atmosphereColor("#4b91b5").atmosphereAltitude(.16)
       .polygonsData(state.countries).polygonCapColor(()=>"rgba(30,75,103,.27)")
@@ -123,6 +123,7 @@
     state.globe.controls().autoRotateSpeed=.28;
     state.globe.controls().enableDamping=true;
     state.globe.pointOfView({lat:24,lng:12,altitude:2.35},0);
+    applyVisualSettings();
     setSelected(state.countries.find(f=>countryName(f)==="Algeria")||state.countries[0]);
     applyLayers();
     $("data-status").textContent=state.countries.length+" geographic features loaded";
@@ -131,7 +132,7 @@
     resizeGlobe();
   }
   function selectedCenter(){const c=geometryCentroid(state.selected||{});return {lat:Math.max(-80,Math.min(80,c.lat)),lng:Math.max(-180,Math.min(180,c.lng))}}
-  function persistField(){const snapshot={day:state.day,minutes:state.minutes,speed:state.speed,layers:state.layers,selected:state.selected?countryName(state.selected):"Algeria",units:state.units,bases:state.bases,governments:state.governments,nextEntityId:state.nextEntityId};localStorage.setItem("sovarion-world-command-v1",JSON.stringify(snapshot))}
+  function persistField(){const snapshot={day:state.day,minutes:state.minutes,speed:state.speed,layers:state.layers,selected:state.selected?countryName(state.selected):"Algeria",units:state.units,bases:state.bases,governments:state.governments,earthStyle:state.earthStyle,quality:state.quality,nextEntityId:state.nextEntityId};localStorage.setItem("sovarion-world-command-v1",JSON.stringify(snapshot))}
   function renderFieldCommand(){
     const list=$("unit-list");if(!list)return;
     $("force-count").textContent=state.units.length+" UNITS · "+state.bases.length+" BASES";list.innerHTML="";
@@ -149,6 +150,23 @@
   function renderGovernment(){const name=countryName(state.selected),g=governmentFor(name);$("gov-country").textContent=name.toUpperCase();$("gov-treasury").textContent="$"+g.treasury.toFixed(1)+"B";$("gov-stability").textContent=g.stability+"/100";$("gov-approval").textContent=g.approval+"/100";$("gov-tax").textContent=g.taxRate+"%";$("gov-readiness").textContent=g.readiness+"/100";$("gov-turns").textContent="POLICY CYCLES "+g.turns}
   function enactPolicy(policy){const name=countryName(state.selected),g=governmentFor(name);if(policy==="reform"){if(g.treasury<3){notify("Insufficient treasury for reform");return}g.treasury-=3;g.stability=Math.min(100,g.stability+7);g.approval=Math.min(100,g.approval+5)}else if(policy==="tax"){g.treasury+=5;g.approval=Math.max(0,g.approval-6);g.stability=Math.max(0,g.stability-2);g.taxRate=Math.min(60,g.taxRate+2)}else if(policy==="defense"){if(g.treasury<6){notify("Insufficient treasury for defense budget");return}g.treasury-=6;g.readiness=Math.min(100,g.readiness+10);g.approval=Math.max(0,g.approval-1)}g.turns++;renderGovernment();persistField();notify(policy.toUpperCase()+" policy enacted for "+name+" · simulation values updated")}
 
+  function applyVisualSettings(){
+    if(!state.globe)return;
+    const day=state.earthStyle==="day";
+    state.globe.globeImageUrl(day?"https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg":"https://unpkg.com/three-globe/example/img/earth-night.jpg");
+    state.globe.bumpImageUrl("https://unpkg.com/three-globe/example/img/earth-topology.png");
+    state.globe.showAtmosphere(true).atmosphereColor(day?"#6eb9e7":"#4b91b5").atmosphereAltitude(day?.13:.17);
+    state.globe.polygonCapColor(f=>f===state.selected?"rgba(214,182,109,.46)":(day?"rgba(27,76,104,.20)":"rgba(30,75,103,.27)"));
+    const caps={balanced:1,high:1.5,ultra:2};
+    try{const renderer=state.globe.renderer();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,caps[state.quality]||1.5)}catch(error){console.warn("Graphics quality setting unavailable",error)}
+    $("earth-style-toggle").textContent=day?"☀ DAY":"☾ NIGHT";
+    $("earth-style-toggle").classList.toggle("selected",day);
+    $("quality-toggle").textContent=state.quality.toUpperCase();
+    $("quality-toggle").title="Graphics quality: "+state.quality+" (click to change)";
+  }
+  function cycleEarthStyle(){state.earthStyle=state.earthStyle==="day"?"night":"day";applyVisualSettings();persistField();notify("Earth imagery: "+state.earthStyle.toUpperCase())}
+  function cycleQuality(){const levels=["balanced","high","ultra"];state.quality=levels[(levels.indexOf(state.quality)+1)%levels.length];applyVisualSettings();persistField();notify("Graphics quality: "+state.quality.toUpperCase()+" · GPU dependent")}
+
   function resizeGlobe(){if(state.globe)state.globe.width($("globe").clientWidth).height($("globe").clientHeight)}
   function saveSession(){
     const snapshot={day:state.day,minutes:state.minutes,speed:state.speed,layers:state.layers,selected:state.selected?countryName(state.selected):"Algeria"};
@@ -161,6 +179,8 @@
       if(Array.isArray(saved.units))state.units=saved.units.filter(u=>u&&typeof u.lat==="number"&&typeof u.lng==="number");
       if(Array.isArray(saved.bases))state.bases=saved.bases.filter(b=>b&&typeof b.lat==="number"&&typeof b.lng==="number");
       if(saved.governments&&typeof saved.governments==="object")state.governments=saved.governments;
+      if(saved.earthStyle==="day"||saved.earthStyle==="night")state.earthStyle=saved.earthStyle;
+      if(["balanced","high","ultra"].includes(saved.quality))state.quality=saved.quality;
       state.nextEntityId=Math.max(1,Number(saved.nextEntityId)||1);
       Object.entries(state.layers).forEach(([k,v])=>{const el=$("layer-"+k);if(el)el.checked=v});
       updateClock();setSpeed(Number(saved.speed??1));state.pendingCountry=saved.selected||"Algeria";
@@ -172,6 +192,8 @@
   $("zoom-in").addEventListener("click",()=>{if(state.globe){const v=state.globe.pointOfView();state.globe.pointOfView({...v,altitude:Math.max(.42,v.altitude*.72)},450)}});
   $("zoom-out").addEventListener("click",()=>{if(state.globe){const v=state.globe.pointOfView();state.globe.pointOfView({...v,altitude:Math.min(5,v.altitude*1.38)},450)}});
   $("home-view").addEventListener("click",()=>state.globe?.pointOfView({lat:24,lng:12,altitude:2.35},800));
+  $("earth-style-toggle").addEventListener("click",cycleEarthStyle);
+  $("quality-toggle").addEventListener("click",cycleQuality);
   $("rotation-toggle").addEventListener("click",()=>{state.rotation=!state.rotation;if(state.globe)state.globe.controls().autoRotate=state.rotation;$("rotation-toggle").classList.toggle("selected",state.rotation)});
   $("focus-country").addEventListener("click",focusSelected);
   $("save-button").addEventListener("click",()=>{persistField();notify("Campaign state saved on this device")});
