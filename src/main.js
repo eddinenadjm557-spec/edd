@@ -184,6 +184,11 @@ function makeVehicleModel(kind,color){
  }else if(kind==="building"){
   box(.17,.12,.17,paint,0,.05,0);box(.19,.025,.19,dark,0,.12,0);
   const mast=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.1,6),dark);mast.position.set(0,.19,0);g.add(mast);
+ }else if(kind==="naval-unit"){
+  box(.075,.055,.27,paint,0,0,0);box(.13,.035,.12,dark,0,.04,-.025);box(.045,.045,.07,glass,0,.07,-.045);box(.018,.07,.018,dark,0,.095,.045);
+ }else if(kind==="support-unit"){
+  box(.13,.085,.23,paint,0,0,0);box(.12,.055,.11,paint,0,.065,-.015);box(.14,.018,.08,dark,0,.045,.08);
+  for(const side of [-1,1])for(let i=0;i<2;i++){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.018,10),dark);wheel.rotation.z=Math.PI/2;wheel.position.set(side*.07,-.035,-.055+i*.1);g.add(wheel)}
  }else if(kind==="world-place"){
   const stem=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.15,8),paint);stem.position.y=.075;g.add(stem);const head=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),glass);head.position.y=.17;g.add(head);
  }else{
