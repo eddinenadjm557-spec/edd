@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111b"><title>SOVARION — World Hegemony</title>
+<link rel="stylesheet" href="./styles.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="app">
+<header class="topbar">
+ <a class="brand" href="#"><span class="brand-mark">S</span><span><b>SOVARION</b><small>WORLD HEGEMONY · BUILD 0.1</small></span></a>
+ <div class="top-stats">
+  <div><small>الخزينة</small><b id="money">2,500 M$</b></div><div><small>السكان</small><b id="population">46.2 M</b></div><div><small>الاستقرار</small><b id="stability">74%</b></div><div><small>التاريخ</small><b id="date">يناير 2026</b></div>
+ </div>
+ <button class="turn-btn" id="endTurn">إنهاء الشهر <span>⏵</span></button>
+</header>
+<main class="layout">
+ <aside class="left-panel panel">
+  <div class="panel-head"><div><small>الدولة المحددة</small><h2 id="countryName">الجزائر</h2></div><span id="countryFlag" class="flag">🇩🇿</span></div>
+  <div class="country-sub" id="countrySub">الجمهورية الجزائرية الديمقراطية الشعبية</div>
+  <div class="mini-grid">
+   <div><small>العاصمة</small><b id="capital">الجزائر</b></div><div><small>المساحة</small><b id="area">2.38 مليون كم²</b></div>
+   <div><small>القوة الوطنية</small><b id="power">68 / 100</b></div><div><small>الاقتصاد</small><b id="economy">متوسط مرتفع</b></div>
+  </div>
+  <div class="section-title">موارد الدولة <span>شهرياً</span></div>
+  <div class="resource"><span>💰 الخزينة</span><b id="resMoney">2,500 M$</b></div>
+  <div class="resource"><span>⚡ الطاقة</span><b id="energy">82</b></div>
+  <div class="resource"><span>🌾 الغذاء</span><b id="food">76</b></div>
+  <div class="resource"><span>🔬 البحث</span><b id="science">12</b></div>
+  <div class="section-title">مؤسسات الدولة</div>
+  <button class="nav-item active" data-tab="overview">◈ نظرة عامة</button>
+  <button class="nav-item" data-tab="military">⬡ القوات والوحدات</button>
+  <button class="nav-item" data-tab="construction">⌂ البناء والمنشآت</button>
+  <button class="nav-item" data-tab="research">✧ البحث والتطوير</button>
+  <button class="nav-item" data-tab="missions">◎ المهام الوطنية</button>
+  <div class="disclaimer">نسخة تجريبية قابلة للعب. الأرقام والقوات والمنشآت داخل المحاكاة افتراضية وليست بيانات عسكرية أو اقتصادية لحظية.</div>
+ </aside>
+ <section class="world-area">
+  <div class="world-toolbar"><div class="live"><i></i> العالم يعمل</div><div class="map-actions"><button id="focusHome">⌖ الجزائر</button><button id="zoomIn">＋</button><button id="zoomOut">－</button><button id="resetView">إعادة العرض</button></div></div>
+  <div id="globeHost"><div id="loading">جارٍ إنشاء العالم ثلاثي الأبعاد…</div><div class="globe-vignette"></div><div id="hoverTip"></div></div>
+  <div class="map-legend"><span><i class="dot home"></i> وحداتك</span><span><i class="dot base"></i> قواعد</span><span><i class="dot target"></i> وجهة حركة</span><span class="map-hint">اسحب لتدوير الكرة · عجلة الفأرة للتقريب · انقر على الخريطة لتحديد وجهة</span></div>
+  <div class="bottom-dock">
+   <button data-tab="military"><b>⚔</b><span>القوات</span><small id="unitCount">3 وحدات</small></button>
+   <button data-tab="construction"><b>⌂</b><span>المنشآت</span><small id="buildingCount">1 منشأة</small></button>
+   <button data-tab="research"><b>✧</b><span>التقنية</span><small id="researchCount">0 مكتمل</small></button>
+   <button data-tab="missions"><b>◎</b><span>المهام</span><small id="missionCount">1 نشطة</small></button>
+  </div>
+ </section>
+ <aside class="right-panel panel">
+  <div class="right-head"><div><small>مركز القيادة الوطني</small><h2 id="tabTitle">لوحة القيادة</h2></div><span class="status-pill">مباشر</span></div>
+  <div id="tabContent"></div>
+  <div class="events-head"><b>سجل الأحداث</b><small>آخر المستجدات</small></div><div id="eventLog" class="event-log"></div>
+ </aside>
+</main>
+<div id="toast" role="status"></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body></html>
