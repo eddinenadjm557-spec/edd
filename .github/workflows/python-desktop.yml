@@ -25,6 +25,8 @@ jobs:
           python -m pip install -e ".[build]"
       - name: Run simulation tests
         run: python -m unittest discover -s tests -v
+      - name: Smoke test headless campaign entry point
+        run: python -m sovarion.main --headless-days 2 --save "$env:RUNNER_TEMP\\sovarion-smoke.json"
       - name: Build Windows application
         run: python -m PyInstaller --noconfirm --clean --windowed --name SOVARION --paths . --collect-all panda3d --collect-all direct sovarion/main.py
       - uses: actions/upload-artifact@v4
