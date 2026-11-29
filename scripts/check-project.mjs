@@ -11,7 +11,8 @@ const required = [
   "src/expansion.css",
   "src/expansion.js",
   "src/world-systems.js",
-  "src/modern-systems.js"
+  "src/modern-systems.js",
+  "src/mega-world.js"
 ];
 
 for (const file of required) {
