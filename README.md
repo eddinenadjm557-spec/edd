@@ -136,3 +136,31 @@ SOVARION is a browser strategy game prototype under active development. The new 
 5. Add account/cloud saves and multiplayer networking when a backend is available.
 6. Profile desktop/mobile GPU and memory use before claiming 4K or high-end device support.
 7. Run the game through GitHub Pages and gather player feedback before merging the feature branch into main.
+
+
+## Build 0.8.0 — National Atlas and movement orders
+
+- Added a National Atlas panel that follows the currently selected country and lists available curated city, seaport and airport reference markers.
+- Added country/location navigation breadcrumbs, category filters and text search.
+- Selecting a listed location moves the globe camera to that coordinate at a closer zoom level.
+- Added an explicit return-to-world camera control.
+- Replaced linear latitude/longitude interpolation with great-circle movement so routes follow a globe-aware arc and handle longitude wrap-around.
+- Movement duration now depends on formation domain: abstract land, air and naval travel-speed values are different.
+- Movement consumes simulated supply as the formation travels; completed orders report approximate distance and estimated simulated travel hours.
+- Newly recruited formations record their recruiting country so the command center can scope force status and research supply bonuses.
+- Advanced technology research now advances according to its configured simulated duration and applies its gameplay effect to the correct country's profile when completed.
+- Updated the offline application shell cache to include the new National Atlas module and remove stale app-shell caches.
+
+### Validation performed
+
+- JavaScript syntax parsing passed for src/app.js, src/navigation.js, src/advanced-systems.js, src/world-data.js and sw.js.
+- Confirmed that the HTML loads the advanced command and navigation modules.
+- No real browser session, visual regression test, or cross-device performance test was available in this development pass.
+
+### Current map-level boundary
+
+The National Atlas currently navigates the world, selected country and curated location points. It does not yet display true province, state, wilaya, district or municipal polygon boundaries. Those require a separately sourced, licensed and schema-validated administrative-boundary dataset. The currently listed city/port/airport points are approximate reference markers, not verified infrastructure records.
+
+### Movement model boundary
+
+Travel is now distance-based great-circle interpolation with different abstract speeds for land, air and naval formations and a simple supply drain. It does not yet calculate terrain, roads, railways, sea lanes, weather, border permissions, refuelling, convoy capacity, interception or tactical pathfinding. These are future simulation layers, not implemented features.
