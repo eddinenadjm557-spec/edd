@@ -111,7 +111,7 @@
     const wrap = document.createElement("section");
     wrap.className = "panel advanced-command-panel";
     wrap.id = "advanced-command-panel";
-    wrap.innerHTML = \`
+    wrap.innerHTML = `
       <div class="panel-heading"><span>STRATEGIC COMMAND</span><span class="eyebrow" id="advanced-version">ADVANCED 1.0</span></div>
       <div class="advanced-tabs" role="tablist">
         <button data-adv-tab="warroom" class="active">WAR ROOM</button>
@@ -129,7 +129,7 @@
         <div id="adv-intel" class="adv-view" hidden></div>
         <div id="adv-orders" class="adv-view" hidden></div>
       </div>
-    \`;
+    `;
     host.appendChild(wrap);
 
     wrap.querySelectorAll("[data-adv-tab]").forEach(btn => {
@@ -147,16 +147,16 @@
     if (!el) return;
     const g = gov(), s = sys(), units = selectedUnits();
     const active = units.filter(u => (u.supply ?? 100) < 60 || (u.strength ?? 100) < 70);
-    el.innerHTML = \`
+    el.innerHTML = `
       <div class="adv-grid">
-        <div class="adv-stat"><small>NATIONAL READINESS</small><b>\${g.readiness}/100</b></div>
-        <div class="adv-stat"><small>FORCES</small><b>\${units.length}</b></div>
-        <div class="adv-stat"><small>LOW SUPPLY</small><b>\${active.length}</b></div>
-        <div class="adv-stat"><small>DOCTRINE</small><b>\${doctrineData[ADV.doctrine].name}</b></div>
+        <div class="adv-stat"><small>NATIONAL READINESS</small><b>${g.readiness}/100</b></div>
+        <div class="adv-stat"><small>FORCES</small><b>${units.length}</b></div>
+        <div class="adv-stat"><small>LOW SUPPLY</small><b>${active.length}</b></div>
+        <div class="adv-stat"><small>DOCTRINE</small><b>${doctrineData[ADV.doctrine].name}</b></div>
       </div>
       <label class="adv-field">MILITARY DOCTRINE
         <select id="adv-doctrine">
-          \${Object.entries(doctrineData).map(([id,d]) => \`<option value="\${id}" \${id===ADV.doctrine?"selected":""}>\${d.name}</option>\`).join("")}
+          ${Object.entries(doctrineData).map(([id,d]) => `<option value="${id}" ${id===ADV.doctrine?"selected":""}>${d.name}</option>`).join("")}
         </select>
       </label>
       <div class="adv-actions">
@@ -167,13 +167,13 @@
       </div>
       <div class="adv-subtitle">FORCE STATUS</div>
       <div class="adv-list">
-        \${units.length ? units.map(u => \`
+        ${units.length ? units.map(u => `
           <div class="adv-row">
-            <b>\${u.name}</b>
-            <span>\${u.domain.toUpperCase()} · STR \${Math.round(u.strength??100)} · SUP \${Math.round(u.supply??100)} · MOR \${Math.round(u.morale??75)}</span>
-          </div>\`).join("") : "<div class='adv-empty'>No formations available. Create forces from the Military desk.</div>"}
+            <b>${u.name}</b>
+            <span>${u.domain.toUpperCase()} · STR ${Math.round(u.strength??100)} · SUP ${Math.round(u.supply??100)} · MOR ${Math.round(u.morale??75)}</span>
+          </div>`).join("") : "<div class='adv-empty'>No formations available. Create forces from the Military desk.</div>"}
       </div>
-    \`;
+    `;
     $("adv-doctrine").addEventListener("change", e => {
       ADV.doctrine = e.target.value;
       event("Doctrine changed", nation() + " adopted " + doctrineData[ADV.doctrine].name + " doctrine.", "MILITARY");
@@ -241,20 +241,20 @@
     if (!el) return;
     const s = sys(), g = gov();
     const active = s.research.active;
-    el.innerHTML = \`
+    el.innerHTML = `
       <div class="adv-subtitle">TECHNOLOGY TREE</div>
       <div class="tech-tree">
-        \${techTree.map(t => {
+        ${techTree.map(t => {
           const done = s.research.completed.includes(t.name);
           const activeNow = active === t.name;
-          return \`<article class="tech-node \${done?"done":""} \${activeNow?"active":""}">
-            <div><small>\${t.effect.toUpperCase()}</small><b>\${t.name}</b><span>\${t.desc}</span></div>
-            <button data-tech="\${t.id}" \${done || active ? "disabled":""}>\${done?"COMPLETED":activeNow?"RUNNING":"START · $"+t.cost+"B"}</button>
-          </article>\`;
+          return `<article class="tech-node ${done?"done":""} ${activeNow?"active":""}">
+            <div><small>${t.effect.toUpperCase()}</small><b>${t.name}</b><span>${t.desc}</span></div>
+            <button data-tech="${t.id}" ${done || active ? "disabled":""}>${done?"COMPLETED":activeNow?"RUNNING":"START · $"+t.cost+"B"}</button>
+          </article>`;
         }).join("")}
       </div>
       <div class="adv-note">Research uses the existing simulated-day clock. Effects are game-balance mechanics, not real engineering instructions.</div>
-    \`;
+    `;
     el.querySelectorAll("[data-tech]").forEach(b => b.addEventListener("click", () => startTech(b.dataset.tech)));
   }
 
@@ -297,10 +297,10 @@
     const el = $("adv-diplomacy");
     if (!el) return;
     const countries = state().countries.map(api.countryName).filter(n => n && n !== nation()).slice(0, 60);
-    el.innerHTML = \`
-      <div class="adv-subtitle">FOREIGN RELATIONS · \${nation().toUpperCase()}</div>
+    el.innerHTML = `
+      <div class="adv-subtitle">FOREIGN RELATIONS · ${nation().toUpperCase()}</div>
       <div class="relation-controls">
-        <select id="relation-target">\${countries.map(c => \`<option value="\${escapeAttr(c)}">\${escapeHtml(c)}</option>\`).join("")}</select>
+        <select id="relation-target">${countries.map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join("")}</select>
         <select id="relation-action">
           <option value="trade">Trade partnership</option>
           <option value="pact">Non-aggression pact</option>
@@ -316,8 +316,8 @@
         <span id="relation-description">Choose a country.</span>
       </div>
       <div class="adv-subtitle">ACTIVE TREATIES</div>
-      <div class="adv-list">\${sys().treaties.length ? sys().treaties.map(t => \`<div class="adv-row"><b>\${escapeHtml(t)}</b><span>ACTIVE · SANDBOX AGREEMENT</span></div>\`).join("") : "<div class='adv-empty'>No advanced treaties recorded.</div>"}</div>
-    \`;
+      <div class="adv-list">${sys().treaties.length ? sys().treaties.map(t => `<div class="adv-row"><b>${escapeHtml(t)}</b><span>ACTIVE · SANDBOX AGREEMENT</span></div>`).join("") : "<div class='adv-empty'>No advanced treaties recorded.</div>"}</div>
+    `;
     const target = $("relation-target");
     const updateScore = () => {
       const score = relationWith(target.value);
@@ -355,16 +355,16 @@
     if (!el) return;
     const g = gov(), s = sys();
     const goods = Object.entries(ADV.markets);
-    el.innerHTML = \`
+    el.innerHTML = `
       <div class="adv-grid market-grid">
-        \${goods.map(([k,v]) => \`<div class="adv-stat"><small>\${k.toUpperCase()}</small><b>\${round(v,0)}</b><span class="market-bar"><i style="width:\${clamp(v,0,200)/2}%"></i></span></div>\`).join("")}
+        ${goods.map(([k,v]) => `<div class="adv-stat"><small>${k.toUpperCase()}</small><b>${round(v,0)}</b><span class="market-bar"><i style="width:${clamp(v,0,200)/2}%"></i></span></div>`).join("")}
       </div>
       <div class="adv-subtitle">NATIONAL BALANCE</div>
       <div class="adv-grid">
-        <div class="adv-stat"><small>GDP MODEL</small><b>$\${round(s.gdp)}B</b></div>
-        <div class="adv-stat"><small>INDUSTRY</small><b>\${round(s.industry,0)}/100</b></div>
-        <div class="adv-stat"><small>ENERGY</small><b>\${round(s.energy,0)}/100</b></div>
-        <div class="adv-stat"><small>FOOD</small><b>\${round(s.food,0)}/100</b></div>
+        <div class="adv-stat"><small>GDP MODEL</small><b>$${round(s.gdp)}B</b></div>
+        <div class="adv-stat"><small>INDUSTRY</small><b>${round(s.industry,0)}/100</b></div>
+        <div class="adv-stat"><small>ENERGY</small><b>${round(s.energy,0)}/100</b></div>
+        <div class="adv-stat"><small>FOOD</small><b>${round(s.food,0)}/100</b></div>
       </div>
       <div class="adv-actions">
         <button data-market="energy">BUY ENERGY <small>−$2B · +8 energy</small></button>
@@ -373,7 +373,7 @@
         <button data-market="export">EXPORT SURPLUS <small>+$2B · −4 food</small></button>
       </div>
       <div class="adv-note">The market is a closed gameplay economy. Prices are simulated and are not live commodity quotes.</div>
-    \`;
+    `;
     el.querySelectorAll("[data-market]").forEach(b => b.addEventListener("click", () => marketAction(b.dataset.market)));
   }
 
@@ -412,40 +412,40 @@
     if (!el) return;
     const units = selectedUnits();
     const hostile = state().countries.map(api.countryName).filter(n => n && n !== nation()).map(n => ({n, r:relationWith(n)})).sort((a,b)=>a.r-b.r).slice(0,5);
-    el.innerHTML = \`
+    el.innerHTML = `
       <div class="adv-grid">
-        <div class="adv-stat"><small>INTELLIGENCE LEVEL</small><b>\${clamp(Math.round(40 + gov().stability/3),0,100)}/100</b></div>
-        <div class="adv-stat"><small>KNOWN FORCES</small><b>\${units.length}</b></div>
+        <div class="adv-stat"><small>INTELLIGENCE LEVEL</small><b>${clamp(Math.round(40 + gov().stability/3),0,100)}/100</b></div>
+        <div class="adv-stat"><small>KNOWN FORCES</small><b>${units.length}</b></div>
       </div>
       <div class="adv-subtitle">RELATION RISK MAP</div>
       <div class="adv-list">
-        \${hostile.map(x => \`<div class="adv-row"><b>\${escapeHtml(x.n)}</b><span>RELATION \${x.r} · \${x.r < -30 ? "HIGH TENSION" : "WATCH"}</span></div>\`).join("")}
+        ${hostile.map(x => `<div class="adv-row"><b>${escapeHtml(x.n)}</b><span>RELATION ${x.r} · ${x.r < -30 ? "HIGH TENSION" : "WATCH"}</span></div>`).join("")}
       </div>
       <div class="adv-subtitle">INTELLIGENCE REPORTS</div>
       <div class="adv-list">
-        \${ADV.intel.length ? ADV.intel.slice(0,8).map(i => \`<div class="adv-row"><b>\${escapeHtml(i.title)}</b><span>DAY \${String(i.day).padStart(3,"0")} · \${escapeHtml(i.detail)}</span></div>\`).join("") : "<div class='adv-empty'>No intelligence reports yet.</div>"}
+        ${ADV.intel.length ? ADV.intel.slice(0,8).map(i => `<div class="adv-row"><b>${escapeHtml(i.title)}</b><span>DAY ${String(i.day).padStart(3,"0")} · ${escapeHtml(i.detail)}</span></div>`).join("") : "<div class='adv-empty'>No intelligence reports yet.</div>"}
       </div>
-    \`;
+    `;
   }
 
   function renderOrders() {
     const el = $("adv-orders");
     if (!el) return;
-    el.innerHTML = \`
+    el.innerHTML = `
       <div class="adv-subtitle">STRATEGIC ORDERS</div>
       <div class="adv-note">Orders are simulated game commands. They do not control real-world systems.</div>
       <div class="adv-list">
-        \${ADV.orders.length ? ADV.orders.slice(-10).reverse().map(o => \`
+        ${ADV.orders.length ? ADV.orders.slice(-10).reverse().map(o => `
           <div class="adv-row">
-            <b>\${escapeHtml(o.title)}</b>
-            <span>DAY \${String(o.day).padStart(3,"0")} · \${escapeHtml(o.status)}</span>
-          </div>\`).join("") : "<div class='adv-empty'>No strategic orders recorded.</div>"}
+            <b>${escapeHtml(o.title)}</b>
+            <span>DAY ${String(o.day).padStart(3,"0")} · ${escapeHtml(o.status)}</span>
+          </div>`).join("") : "<div class='adv-empty'>No strategic orders recorded.</div>"}
       </div>
       <div class="adv-actions">
         <button data-order="mobilize">MOBILIZATION EXERCISE <small>−$3B · readiness +6</small></button>
         <button data-order="standdown">STAND DOWN <small>−3 readiness · treasury +$1B</small></button>
       </div>
-    \`;
+    `;
     el.querySelectorAll("[data-order]").forEach(b => b.addEventListener("click", () => orderAction(b.dataset.order)));
   }
 
