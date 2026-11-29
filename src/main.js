@@ -75,13 +75,22 @@ $("tabContent").addEventListener("click",e=>{
 });
 function spend(n){if(state.money<n){toast("لا توجد أموال كافية.");return false}state.money-=n;return true}
 window.sovarionEconomy={spend:(n)=>{const ok=spend(n);if(ok)renderStats();return ok;},add:(n)=>{state.money+=n;renderStats();save();},getMoney:()=>state.money};
+function updateStrategicSimulation(){
+ const domesticShock=(state.food<35?2:0)+(state.energy<35?1:0);
+ state.stability=Math.max(10,Math.min(99,state.stability-domesticShock));
+ state.population=Math.max(1,state.population+(state.stability>70?.08:-.02));
+ state.money=Math.max(0,state.money+(state.stability>65?12:-25));
+ state.energy=Math.max(0,Math.min(100,state.energy+(state.buildings.filter(b=>b.type==="power").length*2)));
+ state.food=Math.max(0,Math.min(100,state.food+(state.buildings.filter(b=>b.type==="supply").length*2)));
+ state.missions.forEach(m=>{if(m.name.includes("البنية"))m.progress=Math.min(95,m.progress+7)});
+}
 function endMonth(){
  state.month++;if(state.month>12){state.month=1;state.year++}
  const income=185+state.buildings.filter(b=>b.type==="port").length*24;
  const expense=132+state.units.length*8+state.buildings.length*5;
  state.money+=income-expense;state.energy=Math.max(0,Math.min(100,state.energy+state.buildings.filter(b=>b.type==="power").length*8-2));
  state.food=Math.max(0,Math.min(100,state.food+(state.research.includes("الزراعة الذكية")?3:0)-1));
- state.science+=2+state.buildings.filter(b=>b.type==="lab").length*3;
+ state.science+=2+state.buildings.filter(b=>b.type==="lab").length*3;\n updateStrategicSimulation();
  state.units.forEach(u=>u.ready=Math.min(100,u.ready+1));
  state.missions.forEach(m=>m.progress=Math.min(95,m.progress+5));
  if(state.food<30)state.stability=Math.max(10,state.stability-2);
