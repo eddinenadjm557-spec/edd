@@ -100,7 +100,7 @@ This remains an evolving browser strategy prototype. Advanced combat, logistics,
 The currently connected GeoJSON contains 177 named geographic features with a single `name` property. It does not provide ISO codes, administrative subdivisions, verified capitals, roads, or complete city and infrastructure datasets. The new internal territory IDs are stable gameplay keys only. The city, port and airport coordinates are curated approximate reference markers. No road network, provincial boundaries, live intelligence feed, real government AI, combat simulation, or multiplayer networking is claimed by this build.
 
 
-- Added sandbox election countdowns for every mapped feature and a player-triggered national election action. Outcomes are derived from simulated approval and stability values.
+- Added sandbox election countdowns for every mapped feature and a player-triggered early national election action. Simulated results change the fictional administration/opposition names and approval/stability values.
 - Added economic/stability crisis detection with one-time crisis and recovery events when thresholds are crossed.
 - Added three recruitable force domains: land formations, air wings and naval task groups, each with a distinct treasury cost, map marker color and saved domain identity.
 - Unit formation type, strength and supply summary are shown in the field command list. This is not yet combat or logistics simulation.
