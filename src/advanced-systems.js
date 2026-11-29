@@ -163,6 +163,7 @@
         <button data-war-action="readiness">READINESS DRILL <small>−$2B · +5 readiness</small></button>
         <button data-war-action="supply">SUPPLY PROGRAM <small>−$3B · restore force supply</small></button>
         <button data-war-action="reserve">STRATEGIC RESERVE <small>−$4B · +10 readiness</small></button>
+        <button data-war-action="engagement">SIMULATE ENGAGEMENT <small>−$1B · resolve a fictional battle</small></button>
       </div>
       <div class="adv-subtitle">FORCE STATUS</div>
       <div class="adv-list">
@@ -182,6 +183,33 @@
     el.querySelectorAll("[data-war-action]").forEach(btn => btn.addEventListener("click", () => warAction(btn.dataset.warAction)));
   }
 
+  function resolveEngagement() {
+    const units = selectedUnits();
+    const g = gov();
+    if (!units.length) { notify("Deploy a formation before starting an engagement"); return; }
+    if (!money(1)) return;
+    const attacker = units.reduce((sum,u) => sum + (u.strength ?? 100) * ((u.morale ?? 75)/100) * ((u.supply ?? 100)/100), 0);
+    const seed = api.stableSeed(nation() + ":battle:" + state().day + ":" + units.length);
+    const defender = 45 + (seed % 75);
+    const readiness = 0.65 + g.readiness/250;
+    const attackScore = attacker * readiness;
+    const defenseScore = defender;
+    const ratio = attackScore / Math.max(1, defenseScore);
+    const result = ratio >= 1.15 ? "TACTICAL VICTORY" : ratio <= .82 ? "SETBACK" : "STALEMATE";
+    const loss = result === "TACTICAL VICTORY" ? 3 : result === "SETBACK" ? 8 : 5;
+    units.forEach(u => {
+      u.strength = clamp((u.strength ?? 100) - loss, 0, 100);
+      u.supply = clamp((u.supply ?? 100) - 8, 0, 100);
+      u.morale = clamp((u.morale ?? 75) + (result === "TACTICAL VICTORY" ? 3 : -2), 0, 100);
+    });
+    g.readiness = clamp(g.readiness - 2, 0, 100);
+    ADV.battles.unshift({day:state().day,result,ratio:round(ratio,2)});
+    ADV.battles = ADV.battles.slice(0,20);
+    event(nation() + " resolves a simulated engagement: " + result, "Combat outcome was calculated from fictional unit strength, morale, supply and readiness.", "COMBAT");
+    persist(); api.renderGovernment(); api.renderSystems(); refresh();
+    notify(result);
+  }
+
   function warAction(action) {
     const g = gov(), s = sys();
     const d = doctrineData[ADV.doctrine];
@@ -195,6 +223,7 @@
       selectedUnits().forEach(u => u.supply = clamp((u.supply ?? 100) + 35 * d.supply, 0, 100));
       event(nation() + " expands logistics support", "Field formations received simulated supply.", "LOGISTICS");
     }
+    if (action === "engagement") { resolveEngagement(); return; }
     if (action === "reserve") {
       if (!money(4)) return;
       g.readiness = clamp(g.readiness + 10 * d.readiness, 0, 100);
