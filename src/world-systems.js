@@ -105,7 +105,12 @@ const eventPool=[
 ["مبادرة سلام إقليمية","عدة أطراف تفتح قناة تفاوض جديدة.","دعم الحوار",90,2,30],
 ["إعادة إعمار بعد كارثة","مناطق متضررة تحتاج إلى استثمارات مدنية.","صندوق إعادة الإعمار",300,3,-180]
 ];
-function makeEvent(){\n ensureDeepState();\nconst x=eventPool[Math.floor(Math.random()*eventPool.length)];d.events.unshift({id:Date.now(),title:x[0],desc:x[1],choice:x[2],cost:x[3],stability:x[4],money:x[5],status:"معلّق"});d.events=d.events.slice(0,10);save()}
+function makeEvent(){
+ ensureDeepState();
+ const x=eventPool[Math.floor(Math.random()*eventPool.length)];
+ d.events.unshift({id:Date.now(),title:x[0],desc:x[1],choice:x[2],cost:x[3],stability:x[4],money:x[5],status:"معلّق"});
+ d.events=d.events.slice(0,10);save();
+}
 function eventsView(){if(!d.events.length)makeEvent();return '<div class="card"><h3>مركز الأخبار والأزمات</h3><p>أحداث محاكاة متغيرة. اختر الاستجابة الحكومية لمعالجة كل أزمة أو فرصة.</p></div>'+d.events.map(e=>'<div class="card"><div class="card-row"><h3>'+e.title+'</h3><span class="event-state">'+e.status+'</span></div><p>'+e.desc+'</p>'+(e.status==="معلّق"?'<button class="action" data-event="'+e.id+'">'+e.choice+' · '+e.cost+' M$</button>':'<small class="muted">تمت المعالجة</small>')+'</div>').join("")}
 function savesView(){return '<div class="card"><h3>نسخ الحملات المحلية</h3><p>احفظ ثلاث نسخ إضافية من الحملة في هذا المتصفح. ليست خدمة سحابية.</p></div>'+[1,2,3].map(n=>'<div class="world-country"><div class="world-country-info"><b>موضع '+n+'</b><small>'+(d.slots[n]?"حُفظ: "+new Date(d.slots[n].at).toLocaleString("ar"):"فارغ")+'</small></div><button class="mini-action" data-save="'+n+'">حفظ</button><button class="mini-action" data-load="'+n+'" '+(!d.slots[n]?"disabled":"")+'>تحميل</button></div>').join("")}
 function show(tab){$("tabTitle").textContent=({map:"خريطة الدول والمدن",elections:"الانتخابات",events:"الأحداث العالمية",saves:"حفظ الحملات"})[tab];$("tabContent").innerHTML=({map:mapView,elections:electionView,events:eventsView,saves:savesView})[tab]();document.querySelectorAll("[data-world-tab]").forEach(b=>b.classList.toggle("active",b.dataset.worldTab===tab));document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("active"))}
@@ -143,6 +148,6 @@ function aiTurn(){
  save();
 }
 function electionCheck(){const m=main();if(m&&m.year>=d.nextElectionYear&&m.month===1){d.election.status="اقتراع مفتوح";d.events.unshift({id:Date.now(),title:"بدأت الانتخابات الوطنية",desc:"اختر البرنامج الذي تريد تفويضه للحكومة.",choice:"",cost:0,stability:0,money:0,status:"سياسي"})}}
-$("endTurn").addEventListener("click",()=>{aiTurn();electionCheck();save()});
+window.addEventListener("sovarion:month",()=>{aiTurn();electionCheck();save()});
 addNav();window.sovarionWorld?.setPlaces(countriesAsPlaces);window.addEventListener("beforeunload",save);
 })();
