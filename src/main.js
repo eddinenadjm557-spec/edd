@@ -90,7 +90,8 @@ function endMonth(){
  const expense=132+state.units.length*8+state.buildings.length*5;
  state.money+=income-expense;state.energy=Math.max(0,Math.min(100,state.energy+state.buildings.filter(b=>b.type==="power").length*8-2));
  state.food=Math.max(0,Math.min(100,state.food+(state.research.includes("الزراعة الذكية")?3:0)-1));
- state.science+=2+state.buildings.filter(b=>b.type==="lab").length*3;\n updateStrategicSimulation();
+ state.science+=2+state.buildings.filter(b=>b.type==="lab").length*3;
+ updateStrategicSimulation();
  state.units.forEach(u=>u.ready=Math.min(100,u.ready+1));
  state.missions.forEach(m=>m.progress=Math.min(95,m.progress+5));
  if(state.food<30)state.stability=Math.max(10,state.stability-2);
