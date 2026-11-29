@@ -104,3 +104,35 @@ The currently connected GeoJSON contains 177 named geographic features with a si
 - Added economic/stability crisis detection with one-time crisis and recovery events when thresholds are crossed.
 - Added three recruitable force domains: land formations, air wings and naval task groups, each with a distinct treasury cost, map marker color and saved domain identity.
 - Unit formation type, strength and supply summary are shown in the field command list. This is not yet combat or logistics simulation.
+
+
+## Build 0.7.0 — Advanced Strategic Command
+
+This build adds a second simulation layer on top of the existing globe, government, economy and force foundations:
+
+- Strategic Command Center with War Room, Technology, Relations, Market, Intelligence and Orders tabs.
+- Military doctrine presets: Balanced, Territorial Defense, Rapid Maneuver and Economic Mobilization.
+- Readiness drills, supply programmes, strategic reserve actions and mobilization/stand-down orders.
+- Abstract combat-resolution gameplay using fictional strength, morale, supply and national readiness values.
+- Expanded technology tree with industry, energy, logistics, aerospace, maritime, cyber, strategic AI and orbital research projects.
+- Technology effects are integrated into the sandbox economy/force systems and advance with simulated days.
+- Foreign-relations scores with trade partnerships, non-aggression pacts, strategic alliances, aid and sanctions as game-state actions.
+- Closed strategic market with simulated energy, metals, food and export transactions.
+- Intelligence archive and generated strategic reports.
+- Local persistence for the advanced command layer.
+- Installable PWA shell and service worker for the local static application.
+- GitHub Pages deployment workflow for the feature branch.
+
+### Important scope boundary
+
+SOVARION is a browser strategy game prototype under active development. The new combat, diplomacy, intelligence, market and technology systems are fictional game mechanics. They do not represent live military command, real government actions, real intelligence, live commodity prices, or engineering guidance. The game is not yet equivalent to a commercial AAA/Play Store title, and no honest developer can guarantee that a prototype is “better than every 5-star game” before real user testing, performance profiling, art production and release.
+
+### Recommended production path
+
+1. Replace approximate geographic markers with a licensed, authoritative geographic data pipeline.
+2. Add administrative-region datasets and true map-level transitions.
+3. Add a proper asset pipeline for optimized 3D units, cities, terrain and effects.
+4. Add deterministic combat, logistics, diplomacy and economy test suites.
+5. Add account/cloud saves and multiplayer networking when a backend is available.
+6. Profile desktop/mobile GPU and memory use before claiming 4K or high-end device support.
+7. Run the game through GitHub Pages and gather player feedback before merging the feature branch into main.
