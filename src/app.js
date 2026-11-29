@@ -33,6 +33,18 @@
   };
   function notify(message){const el=$("map-toast");el.textContent=message;el.classList.add("show");clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.classList.remove("show"),2400)}
   function countryName(feature){return feature?.properties?.name || feature?.properties?.NAME || feature?.properties?.ADMIN || "Unknown territory"}
+  function geometryCentroid(feature){
+    const points=[];
+    const walk=value=>{
+      if(!Array.isArray(value))return;
+      if(typeof value[0]==="number"&&typeof value[1]==="number"){points.push(value);return}
+      value.forEach(walk);
+    };
+    walk(feature.geometry?.coordinates);
+    if(!points.length)return {lat:0,lng:0};
+    let lon=0,lat=0;for(const p of points){lon+=p[0];lat+=p[1]}
+    return {lat:lat/points.length,lng:lon/points.length};
+  }
   function metaFor(name){return countryMeta[name] || {flag:"🌐",capital:"Not connected",continent:"Not classified",region:"WORLD"}}
   function setSelected(feature){
     if(!feature)return;
@@ -73,7 +85,7 @@
     if(!state.globe)return;
     state.globe.showPolygons(state.layers.borders);
     state.globe.polygonStrokeColor(()=>state.layers.borders?"rgba(166,198,215,.52)":"rgba(0,0,0,0)");
-    state.globe.labelsData(state.layers.labels?state.countries.filter(f=>f.properties?.name).map(f=>({lat:0,lng:0,text:countryName(f)})):[]);
+    state.globe.labelsData(state.layers.labels?state.countries.filter(f=>f.properties?.name).map(f=>({...geometryCentroid(f),text:countryName(f)})):[]);
     state.globe.pointsData(state.layers.units||state.layers.bases?DEMO_MARKERS.filter(m=>(m.label.includes("BASE")&&state.layers.bases)||(!m.label.includes("BASE")&&state.layers.units)):[]);
   }
   async function initGlobe(){
