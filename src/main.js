@@ -225,6 +225,7 @@ function tickMovement(){let moving=state.units.some(u=>u.target);if(moving){move
 window.sovarionWorld={
  setPlaces:(places)=>{state.worldPlaces=places;syncMarkers();save();},
  selectCountry:(c)=>{state.country={name:c.name,flag:c.flag,capital:c.capital,sub:c.sub||("محاكاة استراتيجية · "+c.continent),area:c.area||"بيانات اللعبة"};$("countryName").textContent=c.name;$("countryFlag").textContent=c.flag;$("countrySub").textContent=state.country.sub;$("capital").textContent=c.capital;$("area").textContent=c.area||"—";log("تم اختيار الدولة: "+c.name+".");save();},
+ focusPlace:(lat,lon)=>{if(!camera||!controls)return;const p=latLon(lat,lon,7.2);camera.position.copy(p);controls.target.set(0,0,0);controls.update();},
  event:(message)=>{log(message);save();},
  getState:()=>JSON.parse(JSON.stringify(state)),
  save
