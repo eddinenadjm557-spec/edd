@@ -12,7 +12,7 @@ A playable browser-based strategy prototype, not a design-only specification.
 - Clickable unit and facility markers.
 - Select a unit and click the globe to set a destination; units visibly move.
 - Construct supply facilities, power stations, research centers and commercial ports.
-- Recruit units, advance monthly turns, manage resources, research and missions.
+- Recruit land, air, naval, logistics and reconnaissance formations with different costs, movement rates and map silhouettes.\n- Advance one synchronized monthly simulation tick for economy, world events, elections and modern indicators.\n- Construct supply centers, power stations, renewable energy, research centers, universities, commercial ports, airports, hospitals and rail infrastructure.\n- Manage resources, research, missions, population and national stability.
 - Local campaign save/load using browser localStorage.
 - Responsive Arabic RTL command interface.
 
@@ -46,11 +46,11 @@ This is an early playable prototype, not a finished commercial-scale grand strat
 - The current globe texture set is 2K-class imagery; this is not yet a complete 4K terrain/city asset pipeline. Detailed local GIS terrain, buildings, and high-resolution unit asset packs remain future work.
 
 ## World simulation expansion
-- Added a selectable country list with 25 country/capital entries across six broad regions; selecting a country updates the campaign header and focuses the globe camera.
+- Added a broad country-and-capital roster across six regions; selecting a country updates the campaign header and focuses the globe camera. The roster is a strategic reference layer, not a verified complete list of all sovereign entities.
 - Added clickable globe markers for listed capitals and a starter set of Algerian cities and ports (Algiers, Oran, Tlemcen, Constantine, Annaba, Setif, Ghardaia, Tamanrasset and selected ports).
 - Added a basic election cycle, candidate platform choices and a legitimacy/stability event log.
 - Added recurring procedural international news/events and player response choices that affect campaign resources.
-- Added three local campaign save slots in addition to the existing autosave.
+- Added three local campaign save slots in addition to the existing autosave. Save slots now include the core campaign, government/diplomacy expansion and advanced simulation state, and restore them without requiring a page reload.
 
 ## Geographic and simulation scope
 - The new country selector is a curated starter list, not a complete 195-country dataset; markers indicate capital locations, not accurate national borders.
@@ -63,3 +63,10 @@ This is an early playable prototype, not a finished commercial-scale grand strat
 - Events are fictional simulation outcomes inspired by real-world systems; they are not live news or real military/economic intelligence.
 - Country coordinates are gameplay map points, not authoritative GIS borders. Accurate polygon borders and a complete city/road/airport dataset are a separate data layer.
 - Graphics modes include Auto, Full HD and 4K UHD render targets. 4K here means a 3840px-class renderer target when the browser/GPU/display can sustain it; it does not imply photorealistic 4K assets or guaranteed native 4K on every device.
+
+
+## Validation and publishing
+- Run `npm run check` to validate required files, local asset references and JavaScript syntax.
+- GitHub Actions runs these checks on every push to `main`.
+- To enable automatic GitHub Pages deployment, first open **Settings → Pages** and select **GitHub Actions** as the build source. Then add a repository Actions variable named `ENABLE_PAGES` with value `true`. Until then, the workflow runs validation and skips deployment.
+- The project is still a browser prototype. Automated syntax checks do not replace real browser testing on the user's device, graphics hardware and network.
