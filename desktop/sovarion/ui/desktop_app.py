@@ -230,14 +230,14 @@ class SOVARIONApp(ShowBase):
         n=self.session.player
         self.stats["text"]=(
             "CAPITAL     "+n.capital+"\n"+
-            "TREASURY    "+format(n.treasury,",.1f")+"B\\n"+
-            "GDP MODEL   "+format(n.gdp,",.1f")+"B\\n"+
-            "STABILITY   "+format(n.stability,".0f")+"/100\\n"+
-            "APPROVAL    "+format(n.approval,".0f")+"/100\\n"+
-            "READINESS   "+format(n.readiness,".0f")+"/100\\n"+
-            "INDUSTRY    "+format(n.industry,".0f")+"/100\\n"+
-            "ENERGY      "+format(n.energy,".0f")+"/100\\n"+
-            "FOOD        "+format(n.food,".0f")+"/100\\n"+
+            "TREASURY    "+format(n.treasury,",.1f")+"B\n"+
+            "GDP MODEL   "+format(n.gdp,",.1f")+"B\n"+
+            "STABILITY   "+format(n.stability,".0f")+"/100\n"+
+            "APPROVAL    "+format(n.approval,".0f")+"/100\n"+
+            "READINESS   "+format(n.readiness,".0f")+"/100\n"+
+            "INDUSTRY    "+format(n.industry,".0f")+"/100\n"+
+            "ENERGY      "+format(n.energy,".0f")+"/100\n"+
+            "FOOD        "+format(n.food,".0f")+"/100\n"+
             "ELECTION    "+str(n.election_days)+" DAYS")
         self.clock["text"]="DAY "+str(self.session.day).zfill(3)+" | "+("PAUSED" if self.session.campaign.paused else "RUNNING")
         owned=[u for u in self.session.campaign.formations if u.owner==n.name]
