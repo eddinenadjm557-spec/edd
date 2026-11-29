@@ -53,12 +53,13 @@ This is an early playable prototype, not a finished commercial-scale grand strat
 - Added clickable globe markers for listed capitals and a starter set of Algerian cities and ports (Algiers, Oran, Tlemcen, Constantine, Annaba, Setif, Ghardaia, Tamanrasset and selected ports).
 - Added a basic election cycle, candidate platform choices and a legitimacy/stability event log.
 - Added recurring procedural international news/events and player response choices that affect campaign resources.
+- Added autonomous rule-based AI governments for the listed countries: each government tracks economy, stability, food, energy, research and treasury, then chooses policy actions every two campaign months. AI indicators and decisions persist in local saves.
 - Added three local campaign save slots in addition to the existing autosave. Save slots now include the core campaign, government/diplomacy expansion and advanced simulation state, and restore them without requiring a page reload.
 
 ## Geographic and simulation scope
 - The new country selector is a curated starter list, not a complete 195-country dataset; markers indicate capital locations, not accurate national borders.
 - City/port markers are approximate point locations and do not yet include roads, regional boundaries, port geometry or city-level 3D assets.
-- The international AI layer currently generates procedural diplomatic/economic news. Fully autonomous country strategies, elections with polling simulation, and multiplayer synchronization remain future work.
+- The international AI layer now performs autonomous rule-based policy updates and generates reports from changing country indicators. These are game simulations, not predictions or live intelligence. Deeper diplomatic negotiation, country-specific playable campaigns, full polling models and multiplayer synchronization remain future work.
 
 
 ### Simulation depth
@@ -69,6 +70,8 @@ This is an early playable prototype, not a finished commercial-scale grand strat
 
 
 ## Validation and publishing
+
+The automated project check also verifies unique HTML IDs, local asset references, JavaScript syntax, the 58-wilaya list and a minimum-size world roster. It does not replace manual browser playtesting.
 - Run `npm run check` to validate required files, local asset references and JavaScript syntax.
 - GitHub Actions runs these checks on every push to `main`.
 - To enable automatic GitHub Pages deployment, first open **Settings → Pages** and select **GitHub Actions** as the build source. Then add a repository Actions variable named `ENABLE_PAGES` with value `true`. Until then, the workflow runs validation and skips deployment.
