@@ -122,7 +122,7 @@ function init3D(){
   const mode=gfx.resolution||"auto";
   const targetWidth=mode==="4k"?3840:mode==="fhd"?1920:Math.min(3840,Math.max(1280,Math.round(w*devicePixelRatio)));
   const qualityCap={low:1,medium:1.25,high:2,ultra:2.5}[gfx.quality]||2;
-  const scale=Math.min(targetWidth/w,qualityCap,mode==="auto"?2:qualityCap)*adaptiveScale;
+  const scale=(mode==="auto"?Math.min(targetWidth/w,qualityCap,2):targetWidth/w)*adaptiveScale;
   renderScale=Math.max(.65,scale);
   renderer.setPixelRatio(renderScale);
   renderer.setSize(w,h,false);
