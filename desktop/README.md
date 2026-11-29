@@ -9,6 +9,9 @@ This is a new standalone Python application on a separate Git branch. The origin
 - Python dataclasses, JSON campaign persistence, simulation rules and unit tests
 - PyInstaller for Windows executable packaging
 
+## Quick start on Windows
+Double-click `run_windows.bat`. On first launch it creates a virtual environment, installs Python dependencies and opens the game. An internet connection is required for the first dependency installation.
+
 ## Run from source
 Open PowerShell in this folder:
 
