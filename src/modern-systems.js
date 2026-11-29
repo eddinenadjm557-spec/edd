@@ -52,11 +52,12 @@ function ensurePanel(){
 function render(){
   ensurePanel();
   const c=core()||{};
-  $("msLeg")?.textContent=Math.round(s.legitimacy)+"%";
-  $("msInd")?.textContent=Math.round(s.industry)+"%";
-  $("msTrade")?.textContent=Math.round(s.trade)+"%";
-  $("msInfra")?.textContent=Math.round(s.infrastructure)+"%";
-  $("simClock")?.textContent="الدورة "+s.turn;
+  const leg=$("msLeg"),ind=$("msInd"),tr=$("msTrade"),infra=$("msInfra"),clock=$("simClock");
+  if(leg)leg.textContent=Math.round(s.legitimacy)+"%";
+  if(ind)ind.textContent=Math.round(s.industry)+"%";
+  if(tr)tr.textContent=Math.round(s.trade)+"%";
+  if(infra)infra.textContent=Math.round(s.infrastructure)+"%";
+  if(clock)clock.textContent="الدورة "+s.turn;
   const feed=$("modernFeed");
   if(feed)feed.innerHTML=s.news.slice(0,5).map(x=>`<div><time>${new Date(x.t).toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit"})}</time>${x.m}</div>`).join("")||"<div>لا توجد قرارات حديثة.</div>";
 }
