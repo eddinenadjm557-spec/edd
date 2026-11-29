@@ -30,3 +30,10 @@ A playable browser-based strategy prototype, not a design-only specification.
 5. Add automated browser tests and performance profiles.
 
 This is an early playable prototype, not a finished commercial-scale grand strategy game.
+
+## Graphics resolution controls
+- Select Auto, Full HD (1920-wide render target), or 4K UHD (3840-wide render target).
+- Select Low / Medium / High / Ultra quality caps and toggle adaptive resolution.
+- Auto mode adjusts internal render scale from recent frame time to balance sharpness and responsiveness.
+- The 4K option creates a 3840-pixel-wide WebGL drawing buffer (height follows the viewport aspect ratio); actual display detail still depends on the monitor, GPU, browser, and source asset resolution.
+- The current globe texture set is 2K-class imagery; this is not yet a complete 4K terrain/city asset pipeline. Detailed local GIS terrain, buildings, and high-resolution unit asset packs remain future work.
