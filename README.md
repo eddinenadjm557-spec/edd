@@ -164,3 +164,10 @@ The National Atlas currently navigates the world, selected country and curated l
 ### Movement model boundary
 
 Travel is now distance-based great-circle interpolation with different abstract speeds for land, air and naval formations and a simple supply drain. It does not yet calculate terrain, roads, railways, sea lanes, weather, border permissions, refuelling, convoy capacity, interception or tactical pathfinding. These are future simulation layers, not implemented features.
+
+
+## Python Windows desktop rebuild
+
+A separate Python/Panda3D desktop application is being developed without deleting or replacing the browser prototype. The new implementation lives in the `desktop/` directory on the `python/windows-rebuild` branch.
+
+See [desktop setup and build instructions](desktop/README.md). A Windows GitHub Actions workflow runs the simulation tests and packages a downloadable application artifact when the branch is updated.
