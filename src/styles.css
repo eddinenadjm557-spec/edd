@@ -13,3 +13,15 @@
 .unit-row.active{border-color:#d6b66d;background:#263342}
 .unit-row b{font-size:9px}.unit-row small,.empty-units{font-size:8px;color:#8299ab}
 @media(max-width:780px){.force-panel{order:4}.right-column{display:flex}.unit-list{max-height:150px}}
+/* World governance and 4K-capable responsive layout */
+.government-panel{padding:12px}.gov-country{font-family:"Barlow Condensed",sans-serif;font-size:17px;font-weight:700;letter-spacing:1px;color:#e7c77f;margin:5px 0 9px}
+.gov-metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.gov-metrics>div{background:#0d1d2b;border:1px solid var(--line);border-radius:4px;padding:7px}
+.gov-metrics small{display:block;color:#8098aa;font-size:7px;letter-spacing:.8px;margin-bottom:4px}
+.gov-metrics b{font-size:12px;color:#e4edf2;font-variant-numeric:tabular-nums}
+.policy-actions{display:grid;gap:5px;margin-top:9px}
+.policy-actions button{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;padding:8px;border:1px solid #40586c;border-radius:4px;background:#142a3c;color:#e5edf3;font-size:8px;font-weight:700;letter-spacing:.5px}
+.policy-actions button:hover{border-color:#d6b66d;color:#f1d99b}
+.policy-actions small{font-size:7px;color:#91a6b7;font-weight:500;letter-spacing:0}
+@media(min-width:2400px){body{font-size:17px}.app-shell{max-width:2560px;margin:auto}.topbar{min-height:88px}.command-layout{min-height:calc(100vh - 130px);gap:16px;padding:16px}.panel{border-radius:8px}.map-stage{min-height:calc(100vh - 160px)}.panel-heading{font-size:12px}.nav-item{padding:16px}.country-panel,.force-panel,.government-panel,.mission-panel,.time-panel{padding:18px}.gov-metrics b{font-size:16px}}
+@media(max-width:780px){.government-panel{order:5}.policy-actions button{min-height:36px}}
