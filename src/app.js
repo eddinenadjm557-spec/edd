@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { globe:null, countries:[], selected:null, rotation:true, speed:1, minutes:480, day:1, layers:{borders:true,labels:false,units:true,bases:true}, units:[], bases:[], routes:[], selectedUnitId:null, placementMode:null, nextEntityId:1, governments:{}, systems:{}, events:[], activeOrders:[], earthStyle:"day", quality:"high", timer:null };
+  const state = { globe:null, countries:[], selected:null, rotation:true, speed:1, minutes:480, day:1, layers:{borders:true,labels:false,units:true,bases:true,cities:true,ports:true,airports:true}, units:[], bases:[], routes:[], selectedUnitId:null, placementMode:null, nextEntityId:1, governments:{}, systems:{}, events:[], activeOrders:[], earthStyle:"day", quality:"high", timer:null };
   const DEMO_MARKERS = [
     {lat:36.75,lng:3.05,size:0.55,color:"#e6b96d",label:"ALGIERS · DEMO COMMAND"},
     {lat:35.70,lng:-0.63,size:0.38,color:"#62c4a0",label:"ORAN · DEMO BASE"},
@@ -89,8 +89,9 @@
     state.globe.labelsData(state.layers.labels?state.countries.filter(f=>f.properties?.name).map(f=>({...geometryCentroid(f),text:countryName(f)})):[]);
     const demo=DEMO_MARKERS.filter(m=>(m.label.includes("BASE")&&state.layers.bases)||(!m.label.includes("BASE")&&state.layers.units));
     const units=state.layers.units?state.units.map(u=>({...u,size:.62,color:u.id===state.selectedUnitId?"#f5d77d":"#e78d59",label:u.name+" · "+u.kind.toUpperCase()})):[];
-    const bases=state.layers.bases?state.bases.map(b=>({...b,size:.48,color:"#45c69a",label:b.name+" · PLAYER BASE"})):[];
-    state.globe.pointsData([...demo,...units,...bases]);
+    const bases=state.layers.bases?state.bases.map(b=>({...b,size:.48,color:"#45c69a",label:b.name+" · PLAYER BASE",markerType:"base"})):[];
+    const locations=(window.SOVARION_WORLD_DATA?.locations||[]).filter(item=>state.layers[item.type==="city"?"cities":item.type==="port"?"ports":"airports"]).map(item=>({...item,size:item.type==="city"?.20:item.type==="port"?.32:.28,color:item.type==="city"?"#9ecde1":item.type==="port"?"#45c69a":"#e6b96d",label:item.name+" · "+item.type.toUpperCase(),markerType:item.type}));
+    state.globe.pointsData([...demo,...units,...bases,...locations]);
     state.globe.arcsData(state.routes);
     renderFieldCommand();
   }
@@ -100,7 +101,8 @@
     if(!response.ok)throw new Error("World boundary data request failed ("+response.status+").");
     const geo=await response.json();
     if(!Array.isArray(geo.features)||!geo.features.length)throw new Error("The world boundary dataset is empty.");
-    state.countries=geo.features;
+    state.countries=geo.features.map(feature=>({...feature,properties:{...feature.properties,sovarionId:"territory-"+stableSeed(countryName(feature)).toString(16)}}));
+    $("data-status").textContent=state.countries.length+" mapped features · AI governments";
     state.globe=Globe()(document.getElementById("globe"))
       .width($("globe").clientWidth).height($("globe").clientHeight)
       .backgroundColor("rgba(0,0,0,0)")
@@ -113,7 +115,7 @@
       .onPolygonClick(f=>{setSelected(f);notify(countryName(f)+" selected")})
       .labelsData([]).labelLat(d=>d.lat).labelLng(d=>d.lng).labelText(d=>d.text)
       .labelSize(.42).labelColor(() => "#d6e6ef").labelDotRadius(.12)
-      .pointsData(DEMO_MARKERS).pointLat(d=>d.lat).pointLng(d=>d.lng).pointAltitude(.012)
+      .pointsData(DEMO_MARKERS).pointLat(d=>d.lat).pointLng(d=>d.lng).pointAltitude(d=>d.altitude??(d.markerType==="city"?.006:.014))
       .pointRadius(d=>d.size).pointColor(d=>d.color).pointLabel(d=>d.label)
       .onGlobeClick(({lat,lng})=>handleGlobeClick(lat,lng))
       .arcsData([]).arcStartLat(d=>d.startLat).arcStartLng(d=>d.startLng)
@@ -132,7 +134,7 @@
     resizeGlobe();
   }
   function selectedCenter(){const c=geometryCentroid(state.selected||{});return {lat:Math.max(-80,Math.min(80,c.lat)),lng:Math.max(-180,Math.min(180,c.lng))}}
-  function persistField(){const snapshot={day:state.day,minutes:state.minutes,speed:state.speed,layers:state.layers,selected:state.selected?countryName(state.selected):"Algeria",units:state.units,bases:state.bases,governments:state.governments,systems:state.systems,events:state.events,activeOrders:state.activeOrders,earthStyle:state.earthStyle,quality:state.quality,nextEntityId:state.nextEntityId};localStorage.setItem("sovarion-world-command-v1",JSON.stringify(snapshot))}
+  function persistField(){const snapshot={version:2,day:state.day,minutes:state.minutes,speed:state.speed,layers:state.layers,selected:state.selected?countryName(state.selected):"Algeria",units:state.units,bases:state.bases,routes:state.routes,selectedUnitId:state.selectedUnitId,governments:state.governments,systems:state.systems,events:state.events,activeOrders:state.activeOrders,earthStyle:state.earthStyle,quality:state.quality,nextEntityId:state.nextEntityId};localStorage.setItem("sovarion-world-command-v1",JSON.stringify(snapshot))}
   function renderFieldCommand(){
     const list=$("unit-list");if(!list)return;
     $("force-count").textContent=state.units.length+" UNITS · "+state.bases.length+" BASES";list.innerHTML="";
@@ -154,7 +156,7 @@
   function systemFor(name){
     if(!state.systems[name]){
       const seed=stableSeed(name+"-world");
-      state.systems[name]={gdp:Math.round(45+(seed%900)/10),inflation:2+(seed%70)/10,unemployment:4+(seed%95)/10,industry:35+(seed%60),energy:30+((seed>>>5)%70),food:35+((seed>>>11)%65),relations:{},research:{active:null,progress:0,completed:[]},treaties:[],sanctions:[]};
+      state.systems[name]={gdp:Math.round(45+(seed%900)/10),inflation:2+(seed%70)/10,unemployment:4+(seed%95)/10,industry:35+(seed%60),energy:30+((seed>>>5)%70),food:35+((seed>>>11)%65),relations:{},research:{active:null,progress:0,completed:[]},treaties:[],sanctions:[],ai:{strategy:["industrial growth","social stability","energy security","trade development"][seed%4],initiative:35+((seed>>>8)%60),lastActionDay:0}};
     }
     return state.systems[name];
   }
@@ -181,13 +183,29 @@
     renderWorldEvents();
   }
   function advanceWorldDay(){
-    const name=countryName(state.selected),s=systemFor(name),g=governmentFor(name);
-    const income=Math.max(0.2,s.gdp*(g.taxRate/100)*0.012);
-    g.treasury=Number((g.treasury+income-1.1).toFixed(1));g.turns++;
-    s.gdp=Math.max(10,Number((s.gdp*(1+(s.industry-50)/10000-(s.inflation-3)/5000)).toFixed(2)));
-    s.inflation=Math.max(0.5,Math.min(25,Number((s.inflation+(s.industry<35?0.03:-0.01)+(s.energy<25?0.04:0)).toFixed(2))));
-    s.unemployment=Math.max(1,Math.min(40,Number((s.unemployment+(s.industry>65?-0.03:0.02)).toFixed(2))));
-    if(s.research.active){s.research.progress=Math.min(100,s.research.progress+2);if(s.research.progress>=100){s.research.completed.push(s.research.active);addWorldEvent(name+" completes "+s.research.active,"A domestic research programme reaches its target.","RESEARCH");s.research.active=null;s.research.progress=0}}
+    const nations=state.countries.map(countryName);
+    let reports=0;
+    nations.forEach(name=>{
+      const s=systemFor(name),g=governmentFor(name),ai=s.ai;
+      const income=Math.max(0.15,s.gdp*(g.taxRate/100)*0.012);
+      g.treasury=Number(Math.max(0,g.treasury+income-1.1).toFixed(1));g.turns++;
+      s.gdp=Math.max(10,Number((s.gdp*(1+(s.industry-50)/10000-(s.inflation-3)/5000)).toFixed(2)));
+      s.inflation=Math.max(0.5,Math.min(25,Number((s.inflation+(s.industry<35?0.03:-0.01)+(s.energy<25?0.04:0)).toFixed(2))));
+      s.unemployment=Math.max(1,Math.min(40,Number((s.unemployment+(s.industry>65?-0.03:0.02)).toFixed(2))));
+      if(s.research.active){s.research.progress=Math.min(100,s.research.progress+2);if(s.research.progress>=100){s.research.completed.push(s.research.active);if(name===countryName(state.selected))addWorldEvent(name+" completes "+s.research.active,"A domestic research programme reaches its target.","RESEARCH");s.research.active=null;s.research.progress=0}}
+      if(name!==countryName(state.selected)&&g.treasury>5){
+        const choice=stableSeed(name+"-"+state.day)%4;
+        if(ai.strategy==="industrial growth"&&choice===0&&s.industry<92){g.treasury-=1.5;s.industry=Math.min(100,s.industry+1.2);ai.lastActionDay=state.day}
+        else if(ai.strategy==="energy security"&&choice===1&&s.energy<92){g.treasury-=1.2;s.energy=Math.min(100,s.energy+1.5);ai.lastActionDay=state.day}
+        else if(ai.strategy==="social stability"&&choice===2&&g.stability<88){g.treasury-=1;g.stability=Math.min(100,g.stability+1.4);g.approval=Math.min(100,g.approval+.5);ai.lastActionDay=state.day}
+        else if(ai.strategy==="trade development"&&choice===3&&s.food<90){g.treasury-=.8;s.food=Math.min(100,s.food+1.1);ai.lastActionDay=state.day}
+      }
+      if(state.day%5===0&&reports<4&&stableSeed(name+"-report-"+state.day)%31===0){
+        const reportsByStrategy={"industrial growth":"expanded industrial capacity","social stability":"funded a public stability programme","energy security":"invested in energy resilience","trade development":"supported food and trade capacity"};
+        addWorldEvent(name+" AI government: "+reportsByStrategy[ai.strategy],"The autonomous sandbox government allocated part of its treasury. This is a simulated decision, not a real-world event.","AI GOVERNMENT");reports++;
+      }
+    });
+    const name=countryName(state.selected),s=systemFor(name);
     if(state.day%3===0){const events=[["Industrial output report","Industrial activity changes the national growth outlook."],["Energy market briefing","Energy supply and prices influence the national economy."],["Public services review","Government performance is reflected in public confidence."],["Regional diplomacy update","Foreign relations remain subject to negotiation."]];const event=events[(state.day+stableSeed(name))%events.length];addWorldEvent(name+": "+event[0],event[1],"INTELLIGENCE")}
     renderGovernment();renderSystems();persistField();
   }
@@ -222,7 +240,7 @@
     if(!state.activeOrders.length)return;
     state.activeOrders=state.activeOrders.filter(order=>{
       const unit=state.units.find(item=>item.id===order.unitId);if(!unit)return false;
-      order.progress=Math.min(1,order.progress+0.018);
+      order.progress=Math.min(1,order.progress+0.006*state.speed);
       unit.lat=order.startLat+(order.endLat-order.startLat)*order.progress;
       unit.lng=order.startLng+(order.endLng-order.startLng)*order.progress;
       if(order.progress>=1){unit.lat=order.endLat;unit.lng=order.endLng;addWorldEvent(unit.name+" reached its destination","The movement order is complete in the strategic simulation.","MILITARY");return false}
@@ -261,6 +279,8 @@
       if(saved.layers)state.layers={...state.layers,...saved.layers};
       if(Array.isArray(saved.units))state.units=saved.units.filter(u=>u&&typeof u.lat==="number"&&typeof u.lng==="number");
       if(Array.isArray(saved.bases))state.bases=saved.bases.filter(b=>b&&typeof b.lat==="number"&&typeof b.lng==="number");
+      if(Array.isArray(saved.routes))state.routes=saved.routes;
+      if(typeof saved.selectedUnitId==="string")state.selectedUnitId=saved.selectedUnitId;
       if(saved.governments&&typeof saved.governments==="object")state.governments=saved.governments;
       if(saved.systems&&typeof saved.systems==="object")state.systems=saved.systems;
       if(Array.isArray(saved.events))state.events=saved.events.slice(0,30);
@@ -273,7 +293,7 @@
     }catch(error){console.warn("Saved session could not be read",error)}
   }
   document.querySelectorAll(".layer-toggle input").forEach(input=>input.addEventListener("change",()=>{state.layers[input.id.replace("layer-","")]=input.checked;applyLayers()}));
-  $("reset-layers").addEventListener("click",()=>{state.layers={borders:true,labels:false,units:true,bases:true};Object.entries(state.layers).forEach(([k,v])=>$("layer-"+k).checked=v);applyLayers()});
+  $("reset-layers").addEventListener("click",()=>{state.layers={borders:true,labels:false,units:true,bases:true,cities:true,ports:true,airports:true};Object.entries(state.layers).forEach(([k,v])=>$("layer-"+k).checked=v);applyLayers()});
   document.querySelectorAll(".time-button").forEach(b=>b.addEventListener("click",()=>setSpeed(Number(b.dataset.speed))));
   $("zoom-in").addEventListener("click",()=>{if(state.globe){const v=state.globe.pointOfView();state.globe.pointOfView({...v,altitude:Math.max(.42,v.altitude*.72)},450)}});
   $("zoom-out").addEventListener("click",()=>{if(state.globe){const v=state.globe.pointOfView();state.globe.pointOfView({...v,altitude:Math.min(5,v.altitude*1.38)},450)}});
