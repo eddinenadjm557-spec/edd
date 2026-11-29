@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-from sovarion.simulation import GameSession
+from sovarion.core.simulation import GameSession
 
 
 def default_save_path() -> Path:
