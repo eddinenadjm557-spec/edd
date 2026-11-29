@@ -91,7 +91,7 @@
   }
 
   function selectedUnits() {
-    return state().units.filter(u => u && u.domain);
+    return state().units.filter(u => u && u.domain && (!u.owner || u.owner === nation()));
   }
 
   function refresh() {
