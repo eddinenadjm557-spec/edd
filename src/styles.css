@@ -31,3 +31,11 @@
 .map-tools{max-width:42px}.map-tools button{font-size:10px;font-weight:700;letter-spacing:.2px;min-width:34px;padding:0 3px}
 @media(min-width:1600px){.map-tools button{width:42px;height:42px;font-size:12px}.map-tools{right:24px;gap:7px}}
 @media(min-width:2400px){.map-tools button{width:48px;height:48px;font-size:13px}}
+.system-panel{padding:12px}.system-panel[hidden],.country-panel[hidden],.government-panel[hidden],.force-panel[hidden],.mission-panel[hidden],.time-panel[hidden]{display:none!important}
+.subheading{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.event-list{display:grid;gap:9px}.event-row{display:grid;gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}.event-row:last-child{border:0}.event-row small{font-size:7px;letter-spacing:1px;color:var(--gold)}.event-row b{font-size:10px;color:#dce7ef}.event-row span{font-size:9px;line-height:1.45;color:var(--muted)}
+.treaty-list{padding:12px;background:#102235;border:1px solid var(--line);border-radius:4px;color:#b9cad7;font-size:10px;line-height:1.7;min-height:44px}
+.research-card{padding:14px 0;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.research-card b{font-size:11px}.research-card strong{color:var(--gold);font:600 18px 'Barlow Condensed',sans-serif}.research-card .progress-track{grid-column:1/-1;margin-top:0}
+.right-column{overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+@media(max-width:1050px){.command-layout{grid-template-columns:190px minmax(260px,1fr)}.right-column{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}.map-stage{min-height:540px}}
+@media(max-width:700px){body{overflow:auto}.app-shell{height:auto;min-height:100vh}.command-layout{display:flex;flex-direction:column}.left-rail{order:2}.map-stage{min-height:65vh;order:1}.right-column{order:3;display:flex;overflow:visible}.topbar{padding:0 10px}.world-status{display:none}}
