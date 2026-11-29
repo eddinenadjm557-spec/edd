@@ -2,3 +2,12 @@
 .field-select,.province-search{width:100%;margin:7px 0;padding:9px 10px;background:#0b1a27;color:#e8f0f7;border:1px solid #294456;border-radius:7px;font:inherit;font-size:11px}
 .province-row{gap:8px}
 .province-row button{white-space:nowrap}
+
+
+.world-country{display:flex;align-items:center;justify-content:space-between;gap:7px;border-bottom:1px solid #203747;padding:8px 2px;font-size:10px}
+.world-country-info{flex:1;min-width:0}.world-country-info b{display:block;color:#e2edf3;font-size:11px}.world-country-info small,.candidate small{display:block;color:#91a8b7;font-size:9px;margin-top:3px;line-height:1.5}
+.mini-action{padding:5px 8px!important;font-size:9px!important;white-space:nowrap}
+.world-search{width:100%;padding:9px;background:#0b1a27;color:#e8f0f7;border:1px solid #294456;border-radius:7px;font:inherit;font-size:11px}
+.world-count{display:block;font-size:10px;color:#9eb2bf;margin-top:8px}
+.candidate{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #203747}.candidate b{font-size:11px}
+.event-state{font-size:9px;color:#70d5bf}
