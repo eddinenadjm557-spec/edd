@@ -231,7 +231,20 @@
       const crisis=s.inflation>=15||g.stability<=25||g.treasury<=1;
       if(crisis&&!g.crisisActive){g.crisisActive=true;g.stability=Math.max(0,g.stability-3);g.approval=Math.max(0,g.approval-4);if(name===countryName(state.selected)||reports<4){addWorldEvent(name+" enters an economic or stability crisis","Emergency conditions triggered by the sandbox economy. Government response is required.","CRISIS");reports++}}
       else if(!crisis&&g.crisisActive){g.crisisActive=false;if(name===countryName(state.selected))addWorldEvent(name+" exits its simulated crisis","Economic and stability indicators returned below crisis thresholds.","RECOVERY")}
-      if(s.research.active){s.research.progress=Math.min(100,s.research.progress+2);if(s.research.progress>=100){s.research.completed.push(s.research.active);if(name===countryName(state.selected))addWorldEvent(name+" completes "+s.research.active,"A domestic research programme reaches its target.","RESEARCH");s.research.active=null;s.research.progress=0}}
+      if(s.research.active){
+        const project=s.research.active;
+        const targetDays=Number(s.research.targetDays)||50;
+        s.research.progress=Math.min(100,s.research.progress+(s.research.effect?100/Math.max(1,targetDays):2));
+        if(s.research.progress>=100){
+          if(s.research.effect){
+            window.dispatchEvent(new CustomEvent("sovarion:research-completed",{detail:{country:name,project,effect:s.research.effect}}));
+          }else{
+            s.research.completed.push(project);s.research.active=null;s.research.progress=0;
+          }
+          if(s.research.active===project){s.research.completed.push(project);s.research.active=null;s.research.progress=0;s.research.targetDays=0;s.research.effect=null}
+          if(name===countryName(state.selected))addWorldEvent(name+" completes "+project,"A domestic research programme reaches its target.","RESEARCH");
+        }
+      }
       if(name!==countryName(state.selected)&&g.treasury>5){
         const choice=stableSeed(name+"-"+state.day)%4;
         if(ai.strategy==="industrial growth"&&choice===0&&s.industry<92){g.treasury-=1.5;s.industry=Math.min(100,s.industry+1.2);ai.lastActionDay=state.day}
