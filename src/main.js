@@ -85,7 +85,8 @@ function updateStrategicSimulation(){
  state.stability=Math.max(10,Math.min(99,state.stability-domesticShock));
  state.population=Math.max(1,state.population+(state.stability>70?.08:-.02));
  state.money=Math.max(0,state.money+(state.stability>65?12:-25));
- state.energy=Math.max(0,Math.min(100,state.energy+(state.buildings.filter(b=>b.type==="power"||b.type==="renewable").length*2)));\n state.stability=Math.min(99,state.stability+state.buildings.filter(b=>b.type==="hospital").length*.5);\n state.science+=state.buildings.filter(b=>b.type==="university").length;\n state.money+=state.buildings.filter(b=>b.type==="airport"||b.type==="rail").length*8;
+ state.energy=Math.max(0,Math.min(100,state.energy+(state.buildings.filter(b=>b.type==="power"||b.type==="renewable").length*2)));
+ state.stability=Math.min(99,state.stability+state.buildings.filter(b=>b.type==="hospital").length*.5);\n state.science+=state.buildings.filter(b=>b.type==="university").length;\n state.money+=state.buildings.filter(b=>b.type==="airport"||b.type==="rail").length*8;
  state.food=Math.max(0,Math.min(100,state.food+(state.buildings.filter(b=>b.type==="supply").length*2)));
  state.missions.forEach(m=>{if(m.name.includes("البنية"))m.progress=Math.min(95,m.progress+7)});
 }
