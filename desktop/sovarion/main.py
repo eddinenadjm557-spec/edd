@@ -1,0 +1,36 @@
+"""Desktop application entry point."""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+from sovarion.simulation import GameSession
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="SOVARION World Hegemony")
+    parser.add_argument("--save", type=Path, default=Path("saves/campaign.json"))
+    parser.add_argument("--headless-days", type=int, default=0,
+                        help="Advance a campaign without opening the 3D window (for smoke tests).")
+    args = parser.parse_args()
+
+    session = GameSession.new_campaign()
+    if args.save.exists():
+        try:
+            session = GameSession.load(args.save)
+        except (OSError, ValueError, KeyError) as exc:
+            print(f"Save could not be loaded; starting a new campaign: {exc}")
+
+    if args.headless_days:
+        for _ in range(max(0, args.headless_days)):
+            session.advance_day()
+        session.save(args.save)
+        print(f"Campaign advanced to day {session.day}; saved to {args.save}")
+        return
+
+    from sovarion.ui.desktop_app import SOVARIONApp
+    SOVARIONApp(session, args.save).run()
+
+
+if __name__ == "__main__":
+    main()
