@@ -88,7 +88,7 @@
     state.globe.polygonStrokeColor(()=>state.layers.borders?"rgba(166,198,215,.52)":"rgba(0,0,0,0)");
     state.globe.labelsData(state.layers.labels?state.countries.filter(f=>f.properties?.name).map(f=>({...geometryCentroid(f),text:countryName(f)})):[]);
     const demo=DEMO_MARKERS.filter(m=>(m.label.includes("BASE")&&state.layers.bases)||(!m.label.includes("BASE")&&state.layers.units));
-    const units=state.layers.units?state.units.map(u=>({...u,size:.62,color:u.id===state.selectedUnitId?"#f5d77d":"#e78d59",label:u.name+" · "+u.kind.toUpperCase()})):[];
+    const units=state.layers.units?state.units.map(u=>({...u,size:u.domain==="air"?.44:u.domain==="naval"?.55:.62,color:u.id===state.selectedUnitId?"#f5d77d":u.domain==="air"?"#67bde0":u.domain==="naval"?"#45c69a":"#e78d59",label:u.name+" · "+u.kind.toUpperCase(),markerType:"unit"})):[];
     const bases=state.layers.bases?state.bases.map(b=>({...b,size:.48,color:"#45c69a",label:b.name+" · PLAYER BASE",markerType:"base"})):[];
     const locations=(window.SOVARION_WORLD_DATA?.locations||[]).filter(item=>state.layers[item.type==="city"?"cities":item.type==="port"?"ports":"airports"]).map(item=>({...item,size:item.type==="city"?.20:item.type==="port"?.32:.28,color:item.type==="city"?"#9ecde1":item.type==="port"?"#45c69a":"#e6b96d",label:item.name+" · "+item.type.toUpperCase(),markerType:item.type}));
     state.globe.pointsData([...demo,...units,...bases,...locations]);
@@ -139,17 +139,23 @@
     const list=$("unit-list");if(!list)return;
     $("force-count").textContent=state.units.length+" UNITS · "+state.bases.length+" BASES";list.innerHTML="";
     if(!state.units.length){const empty=document.createElement("small");empty.className="empty-units";empty.textContent="No field units deployed";list.appendChild(empty)}
-    state.units.forEach(unit=>{const button=document.createElement("button");button.className="unit-row"+(unit.id===state.selectedUnitId?" active":"");button.type="button";const title=document.createElement("b");title.textContent=unit.name;const detail=document.createElement("small");detail.textContent=unit.kind+" · "+unit.lat.toFixed(2)+", "+unit.lng.toFixed(2);button.append(title,detail);button.addEventListener("click",()=>selectUnit(unit.id));list.appendChild(button)});
+    state.units.forEach(unit=>{const button=document.createElement("button");button.className="unit-row"+(unit.id===state.selectedUnitId?" active":"");button.type="button";const title=document.createElement("b");title.textContent=unit.name;const detail=document.createElement("small");detail.textContent=unit.kind+" · STR "+(unit.strength??100)+" · SUP "+(unit.supply??100);button.append(title,detail);button.addEventListener("click",()=>selectUnit(unit.id));list.appendChild(button)});
     const selected=state.units.find(u=>u.id===state.selectedUnitId);$("force-selection").textContent=selected?selected.name+" selected · "+selected.kind:"No unit selected. Create a unit to begin.";$("move-unit").disabled=!selected;$("move-unit").classList.toggle("armed",state.placementMode==="move");$("move-unit").innerHTML=state.placementMode==="move"?"CLICK MAP TO SET DESTINATION <span>◎</span>":"MOVE SELECTED UNIT <span>↗</span>";
   }
   function selectUnit(id){state.selectedUnitId=id;const unit=state.units.find(u=>u.id===id);if(unit&&state.globe)state.globe.pointOfView({lat:unit.lat,lng:unit.lng,altitude:1.15},700);renderFieldCommand();applyLayers()}
-  function createUnit(){const g=governmentFor(countryName(state.selected));if(g.treasury<2){notify("Insufficient treasury · recruitment costs $2B");return}g.treasury-=2;const c=selectedCenter(),id="unit-"+state.nextEntityId++;const unit={id,name:"Task Force "+String(state.units.length+1).padStart(2,"0"),kind:"Motorized group",strength:100,morale:75,supply:100,lat:c.lat,lng:c.lng};state.units.push(unit);state.selectedUnitId=id;state.placementMode=null;applyLayers();renderGovernment();addWorldEvent(unit.name+" recruited","$2B allocated to a new motorized formation.","MILITARY");persistField();notify(unit.name+" deployed near "+countryName(state.selected))}
+  function createUnit(){const g=governmentFor(countryName(state.selected)),kind=$("unit-type").value,profiles={land:{label:"Land formation",cost:2,color:"#e78d59"},air:{label:"Air wing",cost:5,color:"#67bde0"},naval:{label:"Naval task group",cost:8,color:"#45c69a"}},profile=profiles[kind]||profiles.land;if(g.treasury<profile.cost){notify("Insufficient treasury · "+profile.label+" costs $"+profile.cost+"B");return}g.treasury-=profile.cost;const c=selectedCenter(),id="unit-"+state.nextEntityId++;const unit={id,name:profile.label+" "+String(state.units.filter(u=>u.domain===kind).length+1).padStart(2,"0"),kind:profile.label,domain:kind,strength:100,morale:75,supply:100,lat:c.lat,lng:c.lng};state.units.push(unit);state.selectedUnitId=id;state.placementMode=null;applyLayers();renderGovernment();addWorldEvent(unit.name+" recruited","$2B allocated to a new motorized formation.","MILITARY");persistField();notify(unit.name+" deployed near "+countryName(state.selected))}
   function createBase(){const g=governmentFor(countryName(state.selected));if(g.treasury<8){notify("Insufficient treasury · base construction costs $8B");return}g.treasury-=8;const c=selectedCenter(),id="base-"+state.nextEntityId++;const base={id,name:"Forward Base "+String(state.bases.length+1).padStart(2,"0"),level:1,lat:c.lat,lng:c.lng};state.bases.push(base);applyLayers();renderGovernment();addWorldEvent(base.name+" commissioned","$8B allocated to a new strategic installation.","MILITARY");persistField();notify(base.name+" established in the simulation")}
   function handleGlobeClick(lat,lng){if(state.placementMode!=="move")return;const unit=state.units.find(u=>u.id===state.selectedUnitId);if(!unit)return;state.routes.push({startLat:unit.lat,startLng:unit.lng,endLat:lat,endLng:lng});state.activeOrders=state.activeOrders.filter(order=>order.unitId!==unit.id);state.activeOrders.push({unitId:unit.id,startLat:unit.lat,startLng:unit.lng,endLat:lat,endLng:lng,progress:0});state.placementMode=null;applyLayers();persistField();notify(unit.name+" movement order issued · progress advances with simulation time")}
 
   function stableSeed(text){let n=2166136261;for(let i=0;i<text.length;i++){n^=text.charCodeAt(i);n=Math.imul(n,16777619)}return n>>>0}
-  function governmentFor(name){if(!state.governments[name]){const seed=stableSeed(name);state.governments[name]={treasury:Math.round(35+(seed%650)/10),stability:45+(seed%46),approval:35+((seed>>>7)%56),taxRate:18+((seed>>>13)%16),readiness:20+((seed>>>19)%61),turns:0}}return state.governments[name]}
+  function governmentFor(name){if(!state.governments[name]){const seed=stableSeed(name);state.governments[name]={treasury:Math.round(35+(seed%650)/10),stability:45+(seed%46),approval:35+((seed>>>7)%56),taxRate:18+((seed>>>13)%16),readiness:20+((seed>>>19)%61),turns:0,electionCountdown:365,electionCount:0,crisisActive:false}}return state.governments[name]}
   function renderGovernment(){const name=countryName(state.selected),g=governmentFor(name);$("gov-country").textContent=name.toUpperCase();$("gov-treasury").textContent="$"+g.treasury.toFixed(1)+"B";$("gov-stability").textContent=g.stability+"/100";$("gov-approval").textContent=g.approval+"/100";$("gov-tax").textContent=g.taxRate+"%";$("gov-readiness").textContent=g.readiness+"/100";$("gov-turns").textContent="POLICY CYCLES "+g.turns}
+  function callElection(){
+    const name=countryName(state.selected),g=governmentFor(name),turnout=Math.round(48+(stableSeed(name+"-vote-"+state.day)%43)),support=Math.max(0,Math.min(100,Math.round(g.approval*.72+g.stability*.18+(stableSeed(name+"-ballot")%11)-5))),won=support>=50;
+    g.electionCount=(g.electionCount||0)+1;g.electionCountdown=365;g.approval=Math.max(0,Math.min(100,g.approval+(won?2:-3)));g.stability=Math.max(0,Math.min(100,g.stability+(won?3:-6)));g.turns++;
+    addWorldEvent(name+(won?" election: government re-elected":" election: change of government"),"Simulated result: "+support+"% mandate score · "+turnout+"% turnout. This is an in-game outcome, not a real election result.","ELECTION");
+    renderGovernment();persistField();notify(won?"Administration wins the simulated election":"Government changes in the simulated election");
+  }
   function enactPolicy(policy){const name=countryName(state.selected),g=governmentFor(name);if(policy==="reform"){if(g.treasury<3){notify("Insufficient treasury for reform");return}g.treasury-=3;g.stability=Math.min(100,g.stability+7);g.approval=Math.min(100,g.approval+5)}else if(policy==="tax"){g.treasury+=5;g.approval=Math.max(0,g.approval-6);g.stability=Math.max(0,g.stability-2);g.taxRate=Math.min(60,g.taxRate+2)}else if(policy==="defense"){if(g.treasury<6){notify("Insufficient treasury for defense budget");return}g.treasury-=6;g.readiness=Math.min(100,g.readiness+10);g.approval=Math.max(0,g.approval-1)}g.turns++;renderGovernment();persistField();notify(policy.toUpperCase()+" policy enacted for "+name+" · simulation values updated")}
 
 
@@ -189,9 +195,18 @@
       const s=systemFor(name),g=governmentFor(name),ai=s.ai;
       const income=Math.max(0.15,s.gdp*(g.taxRate/100)*0.012);
       g.treasury=Number(Math.max(0,g.treasury+income-1.1).toFixed(1));g.turns++;
+      g.electionCountdown=Math.max(0,(g.electionCountdown??365)-1);
+      if(g.electionCountdown===0){
+        const result=g.approval>=50?"incumbent administration renewed its mandate":"opposition coalition wins the simulated election";
+        g.electionCount=(g.electionCount||0)+1;g.electionCountdown=365;g.stability=Math.max(10,Math.min(100,g.stability+(g.approval>=50?2:-5)));
+        if(name===countryName(state.selected)||stableSeed(name+"-election-"+state.day)%13===0)addWorldEvent(name+": "+result,"A sandbox election was resolved from the simulated public approval score.","ELECTION");
+      }
       s.gdp=Math.max(10,Number((s.gdp*(1+(s.industry-50)/10000-(s.inflation-3)/5000)).toFixed(2)));
       s.inflation=Math.max(0.5,Math.min(25,Number((s.inflation+(s.industry<35?0.03:-0.01)+(s.energy<25?0.04:0)).toFixed(2))));
       s.unemployment=Math.max(1,Math.min(40,Number((s.unemployment+(s.industry>65?-0.03:0.02)).toFixed(2))));
+      const crisis=s.inflation>=15||g.stability<=25||g.treasury<=1;
+      if(crisis&&!g.crisisActive){g.crisisActive=true;g.stability=Math.max(0,g.stability-3);g.approval=Math.max(0,g.approval-4);if(name===countryName(state.selected)||reports<4){addWorldEvent(name+" enters an economic or stability crisis","Emergency conditions triggered by the sandbox economy. Government response is required.","CRISIS");reports++}}
+      else if(!crisis&&g.crisisActive){g.crisisActive=false;if(name===countryName(state.selected))addWorldEvent(name+" exits its simulated crisis","Economic and stability indicators returned below crisis thresholds.","RECOVERY")}
       if(s.research.active){s.research.progress=Math.min(100,s.research.progress+2);if(s.research.progress>=100){s.research.completed.push(s.research.active);if(name===countryName(state.selected))addWorldEvent(name+" completes "+s.research.active,"A domestic research programme reaches its target.","RESEARCH");s.research.active=null;s.research.progress=0}}
       if(name!==countryName(state.selected)&&g.treasury>5){
         const choice=stableSeed(name+"-"+state.day)%4;
@@ -308,6 +323,7 @@
   document.querySelectorAll("[data-economy]").forEach(button=>button.addEventListener("click",()=>economicAction(button.dataset.economy)));
   document.querySelectorAll("[data-diplomacy]").forEach(button=>button.addEventListener("click",()=>diplomacyAction(button.dataset.diplomacy)));
   $("start-research").addEventListener("click",startResearch);
+  $("call-election").addEventListener("click",callElection);
   $("create-base").addEventListener("click",createBase);
   $("move-unit").addEventListener("click",()=>{if(!state.units.some(u=>u.id===state.selectedUnitId))return;state.placementMode=state.placementMode==="move"?null:"move";renderFieldCommand();notify(state.placementMode==="move"?"Click any point on the globe to relocate the selected unit":"Move command cancelled")});
   $("help-button").addEventListener("click",()=>$("help-dialog").showModal());
