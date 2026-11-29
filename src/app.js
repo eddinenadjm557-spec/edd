@@ -146,7 +146,17 @@
   function selectUnit(id){state.selectedUnitId=id;const unit=state.units.find(u=>u.id===id);if(unit&&state.globe)state.globe.pointOfView({lat:unit.lat,lng:unit.lng,altitude:1.15},700);renderFieldCommand();applyLayers()}
   function createUnit(){const g=governmentFor(countryName(state.selected)),kind=$("unit-type").value,profiles={land:{label:"Land formation",cost:2,color:"#e78d59"},air:{label:"Air wing",cost:5,color:"#67bde0"},naval:{label:"Naval task group",cost:8,color:"#45c69a"}},profile=profiles[kind]||profiles.land;if(g.treasury<profile.cost){notify("Insufficient treasury · "+profile.label+" costs $"+profile.cost+"B");return}g.treasury-=profile.cost;const c=selectedCenter(),id="unit-"+state.nextEntityId++;const unit={id,name:profile.label+" "+String(state.units.filter(u=>u.domain===kind).length+1).padStart(2,"0"),kind:profile.label,domain:kind,strength:100,morale:75,supply:100,lat:c.lat,lng:c.lng};state.units.push(unit);state.selectedUnitId=id;state.placementMode=null;applyLayers();renderGovernment();addWorldEvent(unit.name+" recruited","$"+profile.cost+"B allocated to a "+profile.label.toLowerCase()+".","MILITARY");persistField();notify(unit.name+" deployed near "+countryName(state.selected))}
   function createBase(){const g=governmentFor(countryName(state.selected));if(g.treasury<8){notify("Insufficient treasury · base construction costs $8B");return}g.treasury-=8;const c=selectedCenter(),id="base-"+state.nextEntityId++;const base={id,name:"Forward Base "+String(state.bases.length+1).padStart(2,"0"),level:1,lat:c.lat,lng:c.lng};state.bases.push(base);applyLayers();renderGovernment();addWorldEvent(base.name+" commissioned","$8B allocated to a new strategic installation.","MILITARY");persistField();notify(base.name+" established in the simulation")}
-  function handleGlobeClick(lat,lng){if(state.placementMode!=="move")return;const unit=state.units.find(u=>u.id===state.selectedUnitId);if(!unit)return;state.routes.push({startLat:unit.lat,startLng:unit.lng,endLat:lat,endLng:lng});state.activeOrders=state.activeOrders.filter(order=>order.unitId!==unit.id);state.activeOrders.push({unitId:unit.id,startLat:unit.lat,startLng:unit.lng,endLat:lat,endLng:lng,progress:0});state.placementMode=null;applyLayers();persistField();notify(unit.name+" movement order issued · progress advances with simulation time")}
+  function handleGlobeClick(lat,lng){
+    if(state.placementMode!=="move")return;
+    const unit=state.units.find(u=>u.id===state.selectedUnitId);if(!unit)return;
+    const distance=distanceKm(unit.lat,unit.lng,lat,lng);
+    const hours=distance/ movementSpeed(unit);
+    state.routes.push({startLat:unit.lat,startLng:unit.lng,endLat:lat,endLng:lng});
+    state.activeOrders=state.activeOrders.filter(order=>order.unitId!==unit.id);
+    state.activeOrders.push({unitId:unit.id,startLat:unit.lat,startLng:unit.lng,endLat:lat,endLng:lng,distanceKm:distance,estimatedHours:hours,progress:0,issuedDay:state.day});
+    state.placementMode=null;applyLayers();persistField();
+    notify(unit.name+" ordered · "+Math.round(distance)+" km · estimated "+Math.ceil(hours)+" simulated hours");
+  }
 
   function stableSeed(text){let n=2166136261;for(let i=0;i<text.length;i++){n^=text.charCodeAt(i);n=Math.imul(n,16777619)}return n>>>0}
   function governmentFor(name){
@@ -265,17 +275,43 @@
     g.treasury-=5;s.research.active="Advanced materials & infrastructure";s.research.progress=0;
     addWorldEvent(countryName(state.selected)+" begins a research programme","$5B allocated. Progress advances with each simulated day.","RESEARCH");renderGovernment();renderSystems();persistField();notify("Research programme started");
   }
+  function distanceKm(aLat,aLng,bLat,bLng){
+    const rad=v=>v*Math.PI/180, dLat=rad(bLat-aLat), dLng=rad(bLng-aLng);
+    const q=Math.sin(dLat/2)**2+Math.cos(rad(aLat))*Math.cos(rad(bLat))*Math.sin(dLng/2)**2;
+    return 6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(Math.max(0,1-q)));
+  }
+  function greatCirclePoint(aLat,aLng,bLat,bLng,t){
+    const rad=v=>v*Math.PI/180, deg=v=>v*180/Math.PI;
+    const p1=rad(aLat), l1=rad(aLng), p2=rad(bLat), l2=rad(bLng);
+    const d=2*Math.asin(Math.sqrt(Math.sin((p2-p1)/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin((l2-l1)/2)**2));
+    if(d<1e-7)return {lat:bLat,lng:bLng};
+    const A=Math.sin((1-t)*d)/Math.sin(d), B=Math.sin(t*d)/Math.sin(d);
+    const x=A*Math.cos(p1)*Math.cos(l1)+B*Math.cos(p2)*Math.cos(l2);
+    const y=A*Math.cos(p1)*Math.sin(l1)+B*Math.cos(p2)*Math.sin(l2);
+    const z=A*Math.sin(p1)+B*Math.sin(p2);
+    return {lat:deg(Math.atan2(z,Math.sqrt(x*x+y*y))),lng:((deg(Math.atan2(y,x))+540)%360)-180};
+  }
+  function movementSpeed(unit){return unit.domain==="air"?750:unit.domain==="naval"?35:70}
   function advanceOrders(){
     if(!state.activeOrders.length)return;
     state.activeOrders=state.activeOrders.filter(order=>{
       const unit=state.units.find(item=>item.id===order.unitId);if(!unit)return false;
-      order.progress=Math.min(1,order.progress+0.006*state.speed);
-      unit.lat=order.startLat+(order.endLat-order.startLat)*order.progress;
-      unit.lng=order.startLng+(order.endLng-order.startLng)*order.progress;
-      if(order.progress>=1){unit.lat=order.endLat;unit.lng=order.endLng;addWorldEvent(unit.name+" reached its destination","The movement order is complete in the strategic simulation.","MILITARY");return false}
+      const speed=movementSpeed(unit);
+      const distance=Math.max(1,order.distanceKm||distanceKm(order.startLat,order.startLng,order.endLat,order.endLng));
+      const simHours=5*state.speed/60;
+      const supplyUse=(speed*simHours/distance)*distance*(unit.domain==="air"?.00020:unit.domain==="naval"?.00030:.00045);
+      unit.supply=Math.max(0,Number((Number(unit.supply??100)-supplyUse).toFixed(2)));
+      order.progress=Math.min(1,order.progress+(speed*simHours)/distance);
+      const point=greatCirclePoint(order.startLat,order.startLng,order.endLat,order.endLng,order.progress);
+      unit.lat=point.lat;unit.lng=point.lng;
+      if(order.progress>=1){
+        unit.lat=order.endLat;unit.lng=order.endLng;
+        addWorldEvent(unit.name+" reached its destination","A "+Math.round(distance)+" km movement order completed. Simulated travel time: "+Math.ceil(distance/speed)+" hours.","MILITARY");
+        return false;
+      }
       return true;
     });
-    applyLayers();
+    applyLayers();persistField();
   }
 
   function applyVisualSettings(){
@@ -365,7 +401,9 @@
     renderGovernment,
     renderSystems,
     persistField,
-    renderFieldCommand
+    renderFieldCommand,
+    focusLocation:(lat,lng,altitude=0.28)=>{if(state.globe)state.globe.pointOfView({lat,lng,altitude},900)},
+    getLocations:()=>window.SOVARION_WORLD_DATA?.locations||[]
   };
   loadSession();updateClock();setSpeed(state.speed);
   initGlobe().then(()=>{if(state.pendingCountry){const f=state.countries.find(x=>countryName(x)===state.pendingCountry);if(f)setSelected(f)}}).catch(error=>{
