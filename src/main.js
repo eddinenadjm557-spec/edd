@@ -22,7 +22,7 @@ const state={
  buildings:[{id:1,name:"مركز القيادة الوطني",type:"مقر حكومي",level:1,lat:36.75,lon:3.05}],
  research:[],missions:[{id:1,name:"تحديث البنية التحتية",desc:"رفع كفاءة الطاقة والخدمات الأساسية.",progress:20,reward:420}],
  events:["بدأت الحملة الوطنية. تم تشكيل الحكومة ومركز القيادة.","تم تفعيل منظومة إدارة الموارد الوطنية."],
- selectedTab:"overview",selectedUnit:1,target:null,selectedMarker:null
+ selectedTab:"overview",selectedUnit:1,target:null,selectedMarker:null,worldPlaces:[]
 };
 const moneyFmt=n=>Math.round(n).toLocaleString("en-US")+" M$";
 function toast(s){const t=$("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
@@ -168,6 +168,8 @@ function makeVehicleModel(kind,color){
  }else if(kind==="building"){
   box(.17,.12,.17,paint,0,.05,0);box(.19,.025,.19,dark,0,.12,0);
   const mast=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.1,6),dark);mast.position.set(0,.19,0);g.add(mast);
+ }else if(kind==="world-place"){
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.15,8),paint);stem.position.y=.075;g.add(stem);const head=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),glass);head.position.y=.17;g.add(head);
  }else{
   box(.055,.035,.2,paint,0,0,0);box(.28,.012,.075,paint,0,.005,0);box(.11,.012,.055,paint,0,.005,-.09);
   const tail=box(.12,.01,.045,paint,0,.018,.085);tail.rotation.y=0;
@@ -188,13 +190,14 @@ function syncMarkers(){
  if(!markerGroup)return;while(markerGroup.children.length)markerGroup.remove(markerGroup.children[0]);markerMeshes.clear();unitMeshes.clear();
  state.units.forEach(u=>{addPin("unit:"+u.id,u.lat,u.lon,0x5ce6c9,.045,u.name,"unit");unitMeshes.set(u.id,markerMeshes.get("unit:"+u.id))});
  state.buildings.forEach(b=>addPin("building:"+b.id,b.lat,b.lon,0xe9bd67,.055,b.name,"building"));
+ (state.worldPlaces||[]).forEach(p=>addPin("world:"+p.id,p.lat,p.lon,p.color||0x6bd8e7,.045,p.name,"world-place"));
  if(state.target)addPin("target",state.target.lat,state.target.lon,0xff7777,.05,"الوجهة المحددة","target");
 }
 function onGlobeMove(e){const rect=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-rect.left)/rect.width)*2-1;mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(mouse,camera);const hits=raycaster.intersectObjects([...markerMeshes.values()]);const tip=$("hoverTip");if(hits.length){const d=hits[0].object.userData;tip.style.display="block";tip.style.left=(e.clientX-rect.left+12)+"px";tip.style.top=(e.clientY-rect.top+12)+"px";tip.textContent=d.label}else tip.style.display="none"}
 function onGlobeClick(e){
  const rect=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-rect.left)/rect.width)*2-1;mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(mouse,camera);
  const objects=[...markerMeshes.values()];const markerHit=raycaster.intersectObjects(objects);
- if(markerHit.length){const d=markerHit[0].object.userData;if(d.kind==="unit"){state.selectedUnit=Number(d.id.split(":")[1]);setTab("military");toast("تم تحديد "+d.label);return}if(d.kind==="building"){toast(d.label+" · منشأة وطنية");return}}
+ if(markerHit.length){const d=markerHit[0].object.userData;if(d.kind==="world-place"){window.dispatchEvent(new CustomEvent("sovarion:place-selected",{detail:d}));return}if(d.kind==="unit"){state.selectedUnit=Number(d.id.split(":")[1]);setTab("military");toast("تم تحديد "+d.label);return}if(d.kind==="building"){toast(d.label+" · منشأة وطنية");return}}
  const hit=raycaster.intersectObject(earth);if(!hit.length)return;
  const p=hit[0].point.clone().normalize();const lat=90-Math.acos(THREE.MathUtils.clamp(p.y,-1,1))*180/Math.PI;const lon=((Math.atan2(p.z,-p.x)*180/Math.PI+540)%360)-180;
  const u=state.units.find(x=>x.id===state.selectedUnit);if(!u){toast("حدد وحدة أولاً من لوحة القوات.");return}
@@ -218,5 +221,14 @@ qualitySelect?.addEventListener("change",updateGraphicsSettings);
 adaptiveToggle?.addEventListener("change",updateGraphicsSettings);
 function moveUnits(){state.units.forEach(u=>{if(!u.target)return;const a=latLon(u.lat,u.lon,1),b=latLon(u.target.lat,u.target.lon,1);const next=a.lerp(b,.22).normalize();u.lat=90-Math.acos(THREE.MathUtils.clamp(next.y,-1,1))*180/Math.PI;u.lon=((Math.atan2(next.z,-next.x)*180/Math.PI+540)%360)-180;if(a.distanceTo(b)<.025){u.lat=u.target.lat;u.lon=u.target.lon;u.target=null;u.status="وصلت إلى الوجهة";log("وصلت الوحدة إلى الوجهة المحددة.")}});syncMarkers()}
 function tickMovement(){let moving=state.units.some(u=>u.target);if(moving){moveUnits();save()}}
+
+window.sovarionWorld={
+ setPlaces:(places)=>{state.worldPlaces=places;syncMarkers();save();},
+ selectCountry:(c)=>{state.country={name:c.name,flag:c.flag,capital:c.capital,sub:c.sub||("محاكاة استراتيجية · "+c.continent),area:c.area||"بيانات اللعبة"};$("countryName").textContent=c.name;$("countryFlag").textContent=c.flag;$("countrySub").textContent=state.country.sub;$("capital").textContent=c.capital;$("area").textContent=c.area||"—";log("تم اختيار الدولة: "+c.name+".");save();},
+ event:(message)=>{log(message);save();},
+ getState:()=>JSON.parse(JSON.stringify(state)),
+ save
+};
+
 init3D();setInterval(tickMovement,1100);render();
 window.addEventListener("beforeunload",()=>localStorage.setItem("sovarion-save-v1",JSON.stringify(state)));
