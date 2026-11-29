@@ -67,3 +67,18 @@ This is a foundation prototype, not a complete strategy game. It does **not** ye
 5. Build travel-time unit orders, logistics, and combat simulation.
 6. Add regional/city map levels and performance profiling.
 7. Add actual high-resolution 3D assets and graphics quality controls.
+
+
+## Build 0.4.0 — Strategic systems foundation
+
+- Added per-country sandbox economic indicators: GDP model, inflation, unemployment, industrial capacity, energy capacity and food security.
+- Added treasury-funded industry, energy and agriculture investment actions.
+- Added diplomacy records for trade agreements, non-aggression pacts and science accords. These are local simulation records only.
+- Added a research programme that advances by simulated days and records completed projects.
+- Added a world intelligence/event feed with a persistent local event history.
+- Added daily economic progression and animated unit movement orders that advance with simulation time.
+- Recruitment and forward-base construction now consume treasury funds.
+- Added responsive command panels for Politics, Economy, Military, Diplomacy, Research and World views.
+- All generated economic and government figures are fictional gameplay values; they are not verified real-world country statistics. No real-world diplomacy or external communications are performed.
+
+This remains an evolving browser strategy prototype. Advanced combat, logistics, detailed city/state maps, authoritative country datasets, high-resolution 3D models, multiplayer networking and a verified native-4K art pipeline are not yet implemented.
