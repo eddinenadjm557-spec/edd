@@ -152,27 +152,27 @@ class SOVARIONApp(ShowBase):
         self._button("SCIENCE ACCORD",(-.77,0,-.68),self._treaty,["science"],self.left)
         self._button("SAVE CAMPAIGN  [F5]",(-.77,0,-.82),self._save,[],self.left)
 
-        self._label("STRATEGIC COMMAND",(.05,0,.84),.046,(.88,.78,.52,1),self.right)
-        self.clock=self._label("",(.05,0,.74),.026,parent=self.right)
-        self._label("FIELD FORMATIONS",(.05,0,.62),.026,parent=self.right)
+        self._label("STRATEGIC COMMAND",(-.93,0,.84),.046,(.88,.78,.52,1),self.right)
+        self.clock=self._label("",(-.93,0,.74),.026,parent=self.right)
+        self._label("FIELD FORMATIONS",(-.93,0,.62),.026,parent=self.right)
         self.domain_menu=DirectOptionMenu(text="land",scale=.032,items=["land","air","naval"],initialitem=0,
-            pos=(.21,0,.52),frameColor=(.08,.16,.23,1),text_fg=(.9,.94,.97,1),item_text_fg=(.9,.94,.97,1))
-        self._button("RECRUIT AT SELECTED CITY",(.27,0,.41),self._recruit,[],self.right)
+            pos=(-.72,0,.52),frameColor=(.08,.16,.23,1),text_fg=(.9,.94,.97,1),item_text_fg=(.9,.94,.97,1))
+        self._button("RECRUIT AT SELECTED CITY",(-.66,0,.41),self._recruit,[],self.right)
         self.location_menu=DirectOptionMenu(text="Algiers",scale=.029,
             items=[x[0] for x in LOCATIONS if x[1]==self.session.campaign.player_nation],
-            initialitem=0,command=self._select_location,pos=(.21,0,.30),
+            initialitem=0,command=self._select_location,pos=(-.72,0,.30),
             frameColor=(.08,.16,.23,1),text_fg=(.9,.94,.97,1),item_text_fg=(.9,.94,.97,1))
-        self._button("ORDER MOVE TO SELECTED CITY",(.27,0,.19),self._move,[],self.right)
-        self._button("SIMULATE ENGAGEMENT",(.27,0,.08),self._engage,[],self.right)
-        self._label("RESEARCH PROGRAMME",(.05,0,-.04),.026,parent=self.right)
+        self._button("ORDER MOVE TO SELECTED CITY",(-.66,0,.19),self._move,[],self.right)
+        self._button("SIMULATE ENGAGEMENT",(-.66,0,.08),self._engage,[],self.right)
+        self._label("RESEARCH PROGRAMME",(-.93,0,-.04),.026,parent=self.right)
         projects=["Industrial automation","Renewable energy","Logistics network","Aerospace engineering","Maritime engineering","Public health","National innovation"]
         self.research_menu=DirectOptionMenu(text=projects[0],scale=.025,items=projects,initialitem=0,
-            pos=(.23,0,-.14),frameColor=(.08,.16,.23,1),text_fg=(.9,.94,.97,1),item_text_fg=(.9,.94,.97,1))
-        self._button("START RESEARCH",(.27,0,-.25),self._research,[],self.right)
-        self._button("ADVANCE ONE DAY  [SPACE]",(.27,0,-.37),self._advance,[],self.right)
-        self._button("PAUSE / RESUME",(.27,0,-.48),self._pause,[],self.right)
-        self._label("WORLD EVENT FEED",(.05,0,-.60),.026,parent=self.right)
-        self.events=self._label("",(.05,0,-.68),.017,parent=self.right)
+            pos=(-.70,0,-.14),frameColor=(.08,.16,.23,1),text_fg=(.9,.94,.97,1),item_text_fg=(.9,.94,.97,1))
+        self._button("START RESEARCH",(-.66,0,-.25),self._research,[],self.right)
+        self._button("ADVANCE ONE DAY  [SPACE]",(-.66,0,-.37),self._advance,[],self.right)
+        self._button("PAUSE / RESUME",(-.66,0,-.48),self._pause,[],self.right)
+        self._label("WORLD EVENT FEED",(-.93,0,-.60),.026,parent=self.right)
+        self.events=self._label("",(-.93,0,-.68),.017,parent=self.right)
         self.status=OnscreenText(text="Drag globe to rotate | Mouse wheel to zoom",pos=(0,-.94),
             scale=.026,fg=(.65,.76,.85,1),align=TextNode.ACenter)
 
@@ -229,7 +229,7 @@ class SOVARIONApp(ShowBase):
     def _refresh(self):
         n=self.session.player
         self.stats["text"]=(
-            "CAPITAL     "+n.capital+"\\n"+
+            "CAPITAL     "+n.capital+"\n"+
             "TREASURY    "+format(n.treasury,",.1f")+"B\\n"+
             "GDP MODEL   "+format(n.gdp,",.1f")+"B\\n"+
             "STABILITY   "+format(n.stability,".0f")+"/100\\n"+
@@ -244,7 +244,7 @@ class SOVARIONApp(ShowBase):
         lines=[u.name+" ["+u.domain.upper()+"] STR "+format(u.strength,".0f")+" SUP "+format(u.supply,".0f") for u in owned[-4:]]
         lines.append("Research: "+(n.research+" ("+str(n.research_days_left)+" days)" if n.research else "idle"))
         lines += ["D"+str(e.day).zfill(3)+" "+e.category+": "+e.title for e in self.session.campaign.events[:5]]
-        self.events["text"]="\\n".join(lines)
+        self.events["text"]="\n".join(lines)
         self._update_unit_markers()
 
     def _update_unit_markers(self):
