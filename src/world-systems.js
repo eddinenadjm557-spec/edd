@@ -12,7 +12,7 @@ const toast=t=>{const x=$("toast");if(x){x.textContent=t;x.classList.add("show")
 const countriesAsPlaces=countries.map(c=>({id:"cap-"+c.id,name:c.capital+" · "+c.name,lat:c.lat,lon:c.lon,color:0x58c9dc})).concat(places.map((p,i)=>({id:"dz-"+i,name:p[0],lat:p[1],lon:p[2],color:p[3]==="port"?0xe5b85d:0x69d9b4})));
 function addNav(){const disc=document.querySelector(".left-panel .disclaimer");if(!disc)return;const n=document.createElement("div");n.innerHTML='<div class="section-title">العالم والسياسة</div><button class="nav-item" data-world-tab="map">🌐 خريطة الدول والمدن</button><button class="nav-item" data-world-tab="elections">🗳 الانتخابات</button><button class="nav-item" data-world-tab="events">📰 الأحداث العالمية</button><button class="nav-item" data-world-tab="saves">💾 حفظ الحملات</button>';disc.parentNode.insertBefore(n,disc)}
 function countryRows(){return countries.map(c=>'<div class="world-country"><div class="world-country-info"><b>'+c.flag+' '+c.name+'</b><small>'+c.continent+' · العاصمة '+c.capital+'</small></div><button class="mini-action" data-country="'+c.id+'">اختيار</button></div>').join("")}
-function mapView(){return '<div class="card"><h3>العالم المفتوح · اختيار الدولة</h3><p>اختر دولة لتصبح الدولة التي تديرها، أو اختر مدينة وميناء جزائرياً للتركيز عليه في الكرة الأرضية. تتضمن قاعدة واسعة من الدول والعواصم ومواقع جزائرية أولية؛ الحدود السياسية الدقيقة وبيانات المدن التفصيلية ستضاف في مرحلة جغرافية لاحقة.</p><input class="world-search" id="countrySearch" placeholder="ابحث عن دولة أو عاصمة"><b class="world-count">الدول المدرجة: '+countries.length+'</b></div><div id="worldCountries">'+["أفريقيا","أوروبا","آسيا","أمريكا الشمالية","أمريكا الجنوبية","أوقيانوسيا"].map(g=>'<div class="section-title">'+g+'</div>'+countries.filter(c=>c.continent===g).map(c=>'<div class="world-country"><div class="world-country-info"><b>'+c.flag+' '+c.name+'</b><small>العاصمة: '+c.capital+'</small></div><button class="mini-action" data-country="'+c.id+'">اختيار</button></div>').join("")).join("")+'</div><div class="card"><h3>المدن والموانئ الجزائرية</h3>'+places.map((p,i)=>'<div class="world-country"><div class="world-country-info"><b>'+(p[3]==="port"?"⚓ ":"🏙️ ")+p[0]+'</b><small>'+p[1]+', '+p[2]+'</small></div><button class="mini-action" data-place="'+i+'">عرض</button></div>').join("")+'</div>'}
+function mapView(){return '<div class="card"><h3>العالم المفتوح · اختيار الدولة</h3><p>اختر دولة لتصبح الدولة التي تديرها، أو اختر مدينة وميناء جزائرياً للتركيز عليه في الكرة الأرضية. تتضمن قاعدة واسعة من الدول والعواصم ومواقع جزائرية أولية؛ الحدود السياسية الدقيقة وبيانات المدن التفصيلية ستضاف في مرحلة جغرافية لاحقة.</p><input class="world-search" id="countrySearch" placeholder="ابحث عن دولة أو عاصمة"><b class="world-count">الدول المدرجة: '+countries.length+' · حكومات AI مستقلة: '+Object.keys(d.countryAI||{}).length+'</b></div><div id="worldCountries">'+["أفريقيا","أوروبا","آسيا","أمريكا الشمالية","أمريكا الجنوبية","أوقيانوسيا"].map(g=>'<div class="section-title">'+g+'</div>'+countries.filter(c=>c.continent===g).map(c=>'<div class="world-country"><div class="world-country-info"><b>'+c.flag+' '+c.name+'</b><small>العاصمة: '+c.capital+' · '+(c.id==="dz"?"دولتك":("اقتصاد "+Math.round(d.countryAI?.[c.id]?.economy||0)+"% · استقرار "+Math.round(d.countryAI?.[c.id]?.stability||0)+"%"))+'</small></div><button class="mini-action" data-country="'+c.id+'">اختيار</button></div>').join("")).join("")+'</div><div class="card"><h3>المدن والموانئ الجزائرية</h3>'+places.map((p,i)=>'<div class="world-country"><div class="world-country-info"><b>'+(p[3]==="port"?"⚓ ":"🏙️ ")+p[0]+'</b><small>'+p[1]+', '+p[2]+'</small></div><button class="mini-action" data-place="'+i+'">عرض</button></div>').join("")+'</div>'}
 function electionView(){const due=main()&&main().year>=d.nextElectionYear;const candidates=[["reform","ائتلاف الإصلاح الوطني","الصحة والتعليم والاستثمار المدني"],["growth","حزب التنمية والاقتصاد","الصناعة والوظائف والتجارة"],["green","حركة المستقبل الأخضر","الطاقة النظيفة والمياه"]];return '<div class="card"><h3>المفوضية الوطنية للانتخابات</h3><p>موعد الدورة القادمة: '+d.nextElectionYear+' · الحالة: '+d.election.status+'</p><b>المشاركة الأخيرة: '+d.election.turnout+'%</b></div><div class="card"><h3>المرشحون والبرامج</h3>'+candidates.map(c=>'<div class="candidate"><div><b>'+c[2-1]+'</b><small>'+c[2]+'</small></div><button class="mini-action" data-vote="'+c[0]+'" '+(!due||d.election.status==="تم الاقتراع"?"disabled":"")+'>انتخاب</button></div>').join("")+'</div><div class="card"><h3>الفائز في آخر انتخابات</h3><p>'+(d.election.winner||"لم تجر انتخابات بعد")+'</p></div>'}
 // Plausible-but-fictional simulation events. They are inspired by real-world systems,
 // but are not live news and do not reproduce real operational intelligence.
@@ -25,6 +25,16 @@ function ensureDeepState(){
  d.diplomacy=d.diplomacy||{alliances:[],trade:[],sanctions:[],treaties:[]};
  d.worldPressure=d.worldPressure||{climate:0,food:0,energy:0,trade:0};
  d.campaignDay=d.campaignDay||1;
+ if(!d.countryAI||typeof d.countryAI!=="object"){
+  d.countryAI=Object.fromEntries(countries.filter(c=>c.id!=="dz").map((c,i)=>[c.id,{
+   economy:38+(i*13)%43,stability:42+(i*17)%50,food:35+(i*11)%60,
+   energy:30+(i*19)%65,science:20+(i*7)%70,treasury:500+(i*137)%4500,
+   focus:["economy","food","energy","services","research"][i%5],lastAction:"بدأت الحكومة دورتها"
+  }]));
+ }
+ countries.filter(c=>c.id!=="dz").forEach((c,i)=>{
+  if(!d.countryAI[c.id])d.countryAI[c.id]={economy:40+(i*9)%40,stability:45+(i*11)%45,food:45,energy:50,science:25,treasury:800,focus:"economy",lastAction:"تأسيس الإدارة"};
+ });
 }
 function evolveWorld(){
  ensureDeepState();
@@ -124,25 +134,40 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(b.dataset.load){const slot=d.slots[b.dataset.load];if(!slot)return;d={...base,...slot.world,slots:d.slots};save();window.sovarionWorld?.loadState?.(slot.main);if(slot.expansion)window.sovarionExpansion?.loadState?.(slot.expansion);if(slot.modern)window.sovarionModern?.loadState?.(slot.modern);toast("تم تحميل الحملة بجميع أنظمتها.");return}
 });
 document.addEventListener("input",e=>{if(e.target.id==="countrySearch"){const q=e.target.value.toLowerCase();document.querySelectorAll("#worldCountries .world-country").forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?"flex":"none")}});
+function runCountryAI(){
+ ensureDeepState();
+ const actions=[];
+ countries.filter(c=>c.id!=="dz").forEach(c=>{
+  const a=d.countryAI[c.id];
+  a.treasury=Math.max(0,Math.min(1e7,a.treasury+Math.round(a.economy*.16+a.stability*.05-28)));
+  if(a.food<42){a.focus="food";a.food=Math.min(100,a.food+5);a.stability=Math.min(100,a.stability+1);a.lastAction="برنامج أمن غذائي";}
+  else if(a.energy<40){a.focus="energy";a.energy=Math.min(100,a.energy+6);a.economy=Math.min(100,a.economy+1);a.lastAction="استثمار في الطاقة";}
+  else if(a.stability<42){a.focus="services";a.stability=Math.min(100,a.stability+5);a.treasury=Math.max(0,a.treasury-90);a.lastAction="حزمة خدمات اجتماعية";}
+  else if(a.economy<45){a.focus="economy";a.economy=Math.min(100,a.economy+5);a.treasury=Math.max(0,a.treasury-110);a.lastAction="تحفيز الاقتصاد";}
+  else {
+   const choice=Math.floor(Math.random()*3);
+   if(choice===0){a.focus="research";a.science=Math.min(100,a.science+4);a.economy=Math.min(100,a.economy+1);a.lastAction="تمويل البحث والابتكار";}
+   else if(choice===1){a.focus="trade";a.economy=Math.min(100,a.economy+3);a.treasury+=70;a.lastAction="توسيع الشراكات التجارية";}
+   else {a.focus="infrastructure";a.energy=Math.min(100,a.energy+2);a.food=Math.min(100,a.food+1);a.lastAction="تطوير البنية الأساسية";}
+  }
+  a.economy=Math.max(0,Math.min(100,a.economy+(a.stability>65?.4:-.3)));
+  a.stability=Math.max(0,Math.min(100,a.stability+(a.economy>55?.5:-.4)-(a.food<30?1:0)));
+  actions.push({country:c,action:a.lastAction,state:a});
+ });
+ return actions;
+}
 function aiTurn(){
  d.aiTurn++;
- // Every turn the simulated international system evaluates several countries.
- // It is deliberately fictional: it does not claim to model real governments.
+ // Country governments make autonomous, fictional policy decisions every two campaign months.
  if(d.aiTurn%2)return;
- const n=2+Math.floor(Math.random()*3);
- for(let i=0;i<n;i++){
-   const c=countries[Math.floor(Math.random()*countries.length)];
-   const themes=[
-    "أعلنت عن حزمة استثمار مدني افتراضية.",
-    "دخلت في مفاوضات تجارية ضمن المحاكاة.",
-    "أطلقت برنامجاً بحثياً جديداً.",
-    "شهدت تغيراً في مؤشرات الطاقة والغذاء.",
-    "تبحث عن شركاء في مشروع نقل إقليمي."
-   ];
-   d.events.unshift({id:Date.now()+i,title:"تقرير دولي · "+c.name,desc:c.name+" "+themes[Math.floor(Math.random()*themes.length)],choice:"",cost:0,stability:0,money:0,status:"خبر"});
- }
- // Chance to generate a player-facing crisis; this keeps the world active without
- // flooding the player every turn.
+ evolveWorld();
+ const actions=runCountryAI();
+ const selected=actions.slice().sort(()=>Math.random()-.5).slice(0,3);
+ selected.forEach((item,i)=>{
+  const a=item.state;
+  const summary="الاقتصاد "+Math.round(a.economy)+"% · الاستقرار "+Math.round(a.stability)+"% · الغذاء "+Math.round(a.food)+"%";
+  d.events.unshift({id:Date.now()+i,title:"قرار حكومي · "+item.country.name,desc:item.country.name+" نفذت "+item.action+". المؤشرات الحالية: "+summary,choice:"",cost:0,stability:0,money:0,status:"تقرير AI"});
+ });
  if(Math.random()<.72)makeEvent();
  d.events=d.events.slice(0,18);
  save();
