@@ -41,3 +41,8 @@
 @media(max-width:700px){body{overflow:auto}.app-shell{height:auto;min-height:100vh}.command-layout{display:flex;flex-direction:column}.left-rail{order:2}.map-stage{min-height:65vh;order:1}.right-column{order:3;display:flex;overflow:visible}.topbar{padding:0 10px}.world-status{display:none}}
 
 .layer-dot.cities{background:#9ecde1}.layer-dot.ports{background:#45b98d}.layer-dot.airports{background:#e6b96d}
+
+.unit-type-picker{display:grid;gap:5px;margin:8px 0;color:#8ea5b8;font-size:8px;letter-spacing:1px}
+.unit-type-picker select{width:100%;background:#102235;color:#dce7ef;border:1px solid var(--line);border-radius:4px;padding:8px;font:inherit;letter-spacing:0}
+.election-status{font-size:8px;letter-spacing:1px;color:var(--gold);padding:8px 0}
+.election-button{margin:6px 0 10px}
