@@ -39,6 +39,7 @@ class SOVARIONApp(ShowBase):
         self.globe_root.setLight(sun_np)
         self._stars()
         self._grid()
+        self._markers()
         self._build_ui()
         self._refresh()
         self.taskMgr.add(self._update, "sovarion-update")
