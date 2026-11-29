@@ -39,3 +39,5 @@
 .right-column{overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
 @media(max-width:1050px){.command-layout{grid-template-columns:190px minmax(260px,1fr)}.right-column{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}.map-stage{min-height:540px}}
 @media(max-width:700px){body{overflow:auto}.app-shell{height:auto;min-height:100vh}.command-layout{display:flex;flex-direction:column}.left-rail{order:2}.map-stage{min-height:65vh;order:1}.right-column{order:3;display:flex;overflow:visible}.topbar{padding:0 10px}.world-status{display:none}}
+
+.layer-dot.cities{background:#9ecde1}.layer-dot.ports{background:#45b98d}.layer-dot.airports{background:#e6b96d}
