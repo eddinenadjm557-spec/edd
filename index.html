@@ -73,6 +73,7 @@
 
         <section class="panel force-panel" data-system-panel="military">
           <div class="panel-heading"><span>FIELD COMMAND</span><span class="eyebrow" id="force-count">0 UNITS</span></div>
+          <label class="unit-type-picker">FORMATION TYPE<select id="unit-type"><option value="land">Land formation · $2B</option><option value="air">Air wing · $5B</option><option value="naval">Naval task group · $8B</option></select></label>
           <div class="force-actions"><button class="small-action" id="create-unit">＋ CREATE UNIT</button><button class="small-action" id="create-base">＋ BUILD BASE</button></div>
           <div class="force-selection" id="force-selection">No unit selected. Create a unit to begin.</div>
           <button class="primary-button move-button" id="move-unit" disabled>MOVE SELECTED UNIT <span>↗</span></button>
@@ -82,11 +83,13 @@
         <section class="panel government-panel" data-system-panel="politics" hidden>
           <div class="panel-heading"><span>GOVERNMENT & POLICY</span><span class="eyebrow">SIMULATION</span></div>
           <div class="gov-country" id="gov-country">ALGERIA</div>
+          <div class="election-status" id="election-status">NEXT ELECTION · DAY 365</div>
           <div class="gov-metrics">
             <div><small>TREASURY</small><b id="gov-treasury">$65.0B</b></div><div><small>STABILITY</small><b id="gov-stability">70/100</b></div>
             <div><small>PUBLIC APPROVAL</small><b id="gov-approval">60/100</b></div><div><small>TAX RATE</small><b id="gov-tax">22%</b></div>
             <div><small>DEFENCE READINESS</small><b id="gov-readiness">55/100</b></div><div><small>POLICY CYCLES</small><b id="gov-turns">0</b></div>
           </div>
+          <button class="primary-button election-button" id="call-election">CALL NATIONAL ELECTION <span>▣</span></button>
           <div class="policy-actions"><button data-policy="reform">PUBLIC REFORM <small>−$3B · stability +</small></button><button data-policy="tax">RAISE TAX <small>+$5B · approval −</small></button><button data-policy="defense">DEFENCE BUDGET <small>−$6B · readiness +</small></button></div>
           <p class="muted-note">These are fictional balancing values for gameplay, not verified national statistics or real government decisions.</p>
         </section>
@@ -132,14 +135,14 @@
           <div class="panel-heading"><span>SIMULATION TIME</span><span class="eyebrow">LOCAL SANDBOX</span></div>
           <div class="time-display"><b id="day-display">DAY 001</b><strong id="time-display">08:00</strong></div>
           <div class="time-controls"><button data-speed="0" class="time-button">Ⅱ</button><button data-speed="1" class="time-button active">▶</button><button data-speed="2" class="time-button">▶▶</button><button data-speed="4" class="time-button">▶▶▶</button></div>
-          <small class="muted-note">The simulation clock advances national economies, AI government decisions, research and unit travel.</small>
+          <small class="muted-note">The simulation clock advances all mapped economies, AI government decisions, election cycles, research and unit travel.</small>
         </section>
       </aside>
     </main>
-    <footer class="footerbar"><span>SOVARION™ <b>GLOBAL STRATEGY SANDBOX</b></span><span id="resolution-label">HD / 4K DISPLAY TARGET · GPU DEPENDENT</span><span>BUILD 0.5.0 · WORLD AI & LOCATIONS</span></footer>
+    <footer class="footerbar"><span>SOVARION™ <b>GLOBAL STRATEGY SANDBOX</b></span><span id="resolution-label">HD / 4K DISPLAY TARGET · GPU DEPENDENT</span><span>BUILD 0.6.0 · AI, ELECTIONS & FORCES</span></footer>
   </div>
 
-  <dialog id="help-dialog" class="help-dialog"><form method="dialog"><div class="panel-heading"><span>MAP CONTROLS</span><button class="icon-button" aria-label="Close">×</button></div><div class="help-grid"><p><kbd>DRAG</kbd><span>Rotate the globe</span></p><p><kbd>SCROLL</kbd><span>Zoom in / out</span></p><p><kbd>CLICK</kbd><span>Select a country</span></p><p><kbd>1–6</kbd><span>Switch command sections</span></p><p><kbd>SPACE</kbd><span>Pause / resume prototype clock</span></p><p><kbd>ESC</kbd><span>Close this panel</span></p></div><p class="muted-note">This is the first interactive foundation build. The globe uses a 177-feature GeoJSON layer. Strategic locations are curated approximate markers; AI nations and economy are sandbox simulations, not real-world feeds.</p><button class="primary-button">UNDERSTOOD</button></form></dialog>
+  <dialog id="help-dialog" class="help-dialog"><form method="dialog"><div class="panel-heading"><span>MAP CONTROLS</span><button class="icon-button" aria-label="Close">×</button></div><div class="help-grid"><p><kbd>DRAG</kbd><span>Rotate the globe</span></p><p><kbd>SCROLL</kbd><span>Zoom in / out</span></p><p><kbd>CLICK</kbd><span>Select a country</span></p><p><kbd>1–6</kbd><span>Switch command sections</span></p><p><kbd>SPACE</kbd><span>Pause / resume prototype clock</span></p><p><kbd>ESC</kbd><span>Close this panel</span></p></div><p class="muted-note">This is the first interactive foundation build. The globe uses 177 geographic features. Cities, ports and airports are approximate reference markers. AI governments, elections and economy are sandbox simulations, not real-world feeds.</p><button class="primary-button">UNDERSTOOD</button></form></dialog>
   <script src="./src/world-data.js"></script>
   <script src="https://unpkg.com/globe.gl@2.41.12/dist/globe.gl.min.js"></script>
   <script src="./src/app.js"></script>
