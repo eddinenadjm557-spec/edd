@@ -56,7 +56,7 @@
     $("selected-capital").textContent=meta.capital;
     $("selected-continent").textContent=meta.continent;
     $("selected-status").textContent=name==="Algeria"?"Player nation":"Selected";
-    renderGovernment();
+    renderGovernment();renderSystems();
     $("country-chip").querySelector(".flag").textContent=meta.flag;
     $("country-chip").querySelector("b").textContent=name.toUpperCase();
     $("map-coordinates").innerHTML=name.toUpperCase()+" <span>·</span> SELECTED";
@@ -76,7 +76,7 @@
     $("time-display").textContent=clock;$("world-clock").textContent="DAY "+String(state.day).padStart(3,"0")+" · "+clock;
     $("day-display").textContent="DAY "+String(state.day).padStart(3,"0");
   }
-  function tick(){if(state.speed===0)return;state.minutes+=state.speed*5;if(state.minutes>=1440){state.minutes%=1440;state.day++}updateClock()}
+  function tick(){if(state.speed===0)return;state.minutes+=state.speed*5;if(state.minutes>=1440){state.minutes%=1440;state.day++;advanceWorldDay()}advanceOrders();updateClock()}
   function setSpeed(speed){
     state.speed=speed;
     document.querySelectorAll(".time-button").forEach(b=>b.classList.toggle("active",Number(b.dataset.speed)===speed));
@@ -125,14 +125,14 @@
     state.globe.pointOfView({lat:24,lng:12,altitude:2.35},0);
     applyVisualSettings();
     setSelected(state.countries.find(f=>countryName(f)==="Algeria")||state.countries[0]);
-    applyLayers();
+    applyLayers();renderSystems();
     $("data-status").textContent=state.countries.length+" geographic features loaded";
     $("loading-overlay").classList.add("hidden");
     setTimeout(()=>$("loading-overlay").remove(),500);
     resizeGlobe();
   }
   function selectedCenter(){const c=geometryCentroid(state.selected||{});return {lat:Math.max(-80,Math.min(80,c.lat)),lng:Math.max(-180,Math.min(180,c.lng))}}
-  function persistField(){const snapshot={day:state.day,minutes:state.minutes,speed:state.speed,layers:state.layers,selected:state.selected?countryName(state.selected):"Algeria",units:state.units,bases:state.bases,governments:state.governments,earthStyle:state.earthStyle,quality:state.quality,nextEntityId:state.nextEntityId};localStorage.setItem("sovarion-world-command-v1",JSON.stringify(snapshot))}
+  function persistField(){const snapshot={day:state.day,minutes:state.minutes,speed:state.speed,layers:state.layers,selected:state.selected?countryName(state.selected):"Algeria",units:state.units,bases:state.bases,governments:state.governments,systems:state.systems,events:state.events,activeOrders:state.activeOrders,earthStyle:state.earthStyle,quality:state.quality,nextEntityId:state.nextEntityId};localStorage.setItem("sovarion-world-command-v1",JSON.stringify(snapshot))}
   function renderFieldCommand(){
     const list=$("unit-list");if(!list)return;
     $("force-count").textContent=state.units.length+" UNITS · "+state.bases.length+" BASES";list.innerHTML="";
@@ -143,12 +143,92 @@
   function selectUnit(id){state.selectedUnitId=id;const unit=state.units.find(u=>u.id===id);if(unit&&state.globe)state.globe.pointOfView({lat:unit.lat,lng:unit.lng,altitude:1.15},700);renderFieldCommand();applyLayers()}
   function createUnit(){const c=selectedCenter(),id="unit-"+state.nextEntityId++;const unit={id,name:"Task Force "+String(state.units.length+1).padStart(2,"0"),kind:"Motorized group",lat:c.lat,lng:c.lng};state.units.push(unit);state.selectedUnitId=id;state.placementMode=null;applyLayers();persistField();notify(unit.name+" deployed near "+countryName(state.selected))}
   function createBase(){const c=selectedCenter(),id="base-"+state.nextEntityId++;const base={id,name:"Forward Base "+String(state.bases.length+1).padStart(2,"0"),lat:c.lat,lng:c.lng};state.bases.push(base);applyLayers();persistField();notify(base.name+" established at selected nation (prototype)")}
-  function handleGlobeClick(lat,lng){if(state.placementMode!=="move")return;const unit=state.units.find(u=>u.id===state.selectedUnitId);if(!unit)return;state.routes.push({startLat:unit.lat,startLng:unit.lng,endLat:lat,endLng:lng});unit.lat=lat;unit.lng=lng;state.placementMode=null;applyLayers();persistField();notify(unit.name+" relocated · route shown for demonstration")}
+  function handleGlobeClick(lat,lng){if(state.placementMode!=="move")return;const unit=state.units.find(u=>u.id===state.selectedUnitId);if(!unit)return;state.routes.push({startLat:unit.lat,startLng:unit.lng,endLat:lat,endLng:lng});state.activeOrders=state.activeOrders.filter(order=>order.unitId!==unit.id);state.activeOrders.push({unitId:unit.id,startLat:unit.lat,startLng:unit.lng,endLat:lat,endLng:lng,progress:0});state.placementMode=null;applyLayers();persistField();notify(unit.name+" movement order issued · progress advances with simulation time")}
 
   function stableSeed(text){let n=2166136261;for(let i=0;i<text.length;i++){n^=text.charCodeAt(i);n=Math.imul(n,16777619)}return n>>>0}
   function governmentFor(name){if(!state.governments[name]){const seed=stableSeed(name);state.governments[name]={treasury:Math.round(35+(seed%650)/10),stability:45+(seed%46),approval:35+((seed>>>7)%56),taxRate:18+((seed>>>13)%16),readiness:20+((seed>>>19)%61),turns:0}}return state.governments[name]}
   function renderGovernment(){const name=countryName(state.selected),g=governmentFor(name);$("gov-country").textContent=name.toUpperCase();$("gov-treasury").textContent="$"+g.treasury.toFixed(1)+"B";$("gov-stability").textContent=g.stability+"/100";$("gov-approval").textContent=g.approval+"/100";$("gov-tax").textContent=g.taxRate+"%";$("gov-readiness").textContent=g.readiness+"/100";$("gov-turns").textContent="POLICY CYCLES "+g.turns}
   function enactPolicy(policy){const name=countryName(state.selected),g=governmentFor(name);if(policy==="reform"){if(g.treasury<3){notify("Insufficient treasury for reform");return}g.treasury-=3;g.stability=Math.min(100,g.stability+7);g.approval=Math.min(100,g.approval+5)}else if(policy==="tax"){g.treasury+=5;g.approval=Math.max(0,g.approval-6);g.stability=Math.max(0,g.stability-2);g.taxRate=Math.min(60,g.taxRate+2)}else if(policy==="defense"){if(g.treasury<6){notify("Insufficient treasury for defense budget");return}g.treasury-=6;g.readiness=Math.min(100,g.readiness+10);g.approval=Math.max(0,g.approval-1)}g.turns++;renderGovernment();persistField();notify(policy.toUpperCase()+" policy enacted for "+name+" · simulation values updated")}
+
+
+  function systemFor(name){
+    if(!state.systems[name]){
+      const seed=stableSeed(name+"-world");
+      state.systems[name]={gdp:Math.round(45+(seed%900)/10),inflation:2+(seed%70)/10,unemployment:4+(seed%95)/10,industry:35+(seed%60),energy:30+((seed>>>5)%70),food:35+((seed>>>11)%65),relations:{},research:{active:null,progress:0,completed:[]},treaties:[],sanctions:[]};
+    }
+    return state.systems[name];
+  }
+  function addWorldEvent(title,detail,type="WORLD"){
+    state.events.unshift({day:state.day,title,detail,type});
+    state.events=state.events.slice(0,30);
+    renderWorldEvents();
+  }
+  function renderWorldEvents(){
+    const list=$("world-events");if(!list)return;list.innerHTML="";
+    if(!state.events.length){const empty=document.createElement("small");empty.className="muted-note";empty.textContent="No events recorded yet. Advance simulation time to generate world reports.";list.appendChild(empty);return}
+    state.events.slice(0,6).forEach(event=>{const item=document.createElement("article");item.className="event-row";const tag=document.createElement("small");tag.textContent="DAY "+String(event.day).padStart(3,"0")+" · "+event.type;const title=document.createElement("b");title.textContent=event.title;const detail=document.createElement("span");detail.textContent=event.detail;item.append(tag,title,detail);list.appendChild(item)});
+  }
+  function renderSystems(){
+    if(!state.selected)return;const name=countryName(state.selected),s=systemFor(name),g=governmentFor(name);
+    $("econ-gdp").textContent="$"+s.gdp.toFixed(1)+"B";$("econ-inflation").textContent=s.inflation.toFixed(1)+"%";$("econ-unemployment").textContent=s.unemployment.toFixed(1)+"%";
+    $("econ-industry").textContent=s.industry+"/100";$("econ-energy").textContent=s.energy+"/100";$("econ-food").textContent=s.food+"/100";
+    $("diplomacy-country").textContent=name.toUpperCase();$("diplomacy-status").textContent=s.treaties.length+" ACTIVE AGREEMENTS";
+    $("research-country").textContent=name.toUpperCase();$("research-project").textContent=s.research.active||"No active project";$("research-progress").textContent=s.research.active?s.research.progress+"%":"—";
+    $("research-bar").style.width=s.research.progress+"%";
+    $("treaty-list").textContent=s.treaties.length?s.treaties.join(" · "):"No agreements signed";
+    $("research-completed").textContent=s.research.completed.length?s.research.completed.join(" · "):"No completed research";
+    renderWorldEvents();
+  }
+  function advanceWorldDay(){
+    const name=countryName(state.selected),s=systemFor(name),g=governmentFor(name);
+    const income=Math.max(0.2,s.gdp*(g.taxRate/100)*0.012);
+    g.treasury=Number((g.treasury+income-1.1).toFixed(1));g.turns++;
+    s.gdp=Math.max(10,Number((s.gdp*(1+(s.industry-50)/10000-(s.inflation-3)/5000)).toFixed(2)));
+    s.inflation=Math.max(0.5,Math.min(25,Number((s.inflation+(s.industry<35?0.03:-0.01)+(s.energy<25?0.04:0)).toFixed(2))));
+    s.unemployment=Math.max(1,Math.min(40,Number((s.unemployment+(s.industry>65?-0.03:0.02)).toFixed(2))));
+    if(s.research.active){s.research.progress=Math.min(100,s.research.progress+2);if(s.research.progress>=100){s.research.completed.push(s.research.active);addWorldEvent(name+" completes "+s.research.active,"A domestic research programme reaches its target.","RESEARCH");s.research.active=null;s.research.progress=0}}
+    if(state.day%3===0){const events=[["Industrial output report","Industrial activity changes the national growth outlook."],["Energy market briefing","Energy supply and prices influence the national economy."],["Public services review","Government performance is reflected in public confidence."],["Regional diplomacy update","Foreign relations remain subject to negotiation."]];const event=events[(state.day+stableSeed(name))%events.length];addWorldEvent(name+": "+event[0],event[1],"INTELLIGENCE")}
+    renderGovernment();renderSystems();persistField();
+  }
+  function setSystemView(view){
+    document.querySelectorAll("[data-system-panel]").forEach(panel=>panel.hidden=panel.dataset.systemPanel!==view);
+    const map=$("map-stage");if(map)map.classList.toggle("map-focus",view!=="world");
+    if(view==="world")$("map-coordinates").innerHTML="GLOBE VIEW <span>·</span> 3D";
+    if(view==="politics")renderGovernment();
+    renderSystems();
+  }
+  function economicAction(action){
+    const name=countryName(state.selected),s=systemFor(name),g=governmentFor(name);
+    if(action==="industry"){if(g.treasury<4){notify("Insufficient treasury · industry programme costs $4B");return}g.treasury-=4;s.industry=Math.min(100,s.industry+8);s.unemployment=Math.max(1,s.unemployment-1.2);addWorldEvent(name+" launches an industrial programme","$4B allocated to industrial capacity and jobs.","ECONOMY")}
+    if(action==="energy"){if(g.treasury<3){notify("Insufficient treasury · energy programme costs $3B");return}g.treasury-=3;s.energy=Math.min(100,s.energy+10);addWorldEvent(name+" invests in energy infrastructure","$3B allocated to energy capacity.","ECONOMY")}
+    if(action==="food"){if(g.treasury<2){notify("Insufficient treasury · agriculture programme costs $2B");return}g.treasury-=2;s.food=Math.min(100,s.food+9);addWorldEvent(name+" funds agricultural development","$2B allocated to food production.","ECONOMY")}
+    renderGovernment();renderSystems();persistField();notify("National investment recorded in the simulation");
+  }
+  function diplomacyAction(action){
+    const name=countryName(state.selected),s=systemFor(name);
+    const agreement=action==="trade"?"Trade agreement":action==="pact"?"Non-aggression pact":"Climate and science accord";
+    if(s.treaties.includes(agreement)){notify("Agreement already active");return}
+    s.treaties.push(agreement);addWorldEvent(name+" proposes "+agreement,"A simulated diplomatic agreement has been recorded; no real country or government is contacted.","DIPLOMACY");renderSystems();persistField();notify(agreement+" recorded in sandbox diplomacy");
+  }
+  function startResearch(){
+    const s=systemFor(countryName(state.selected)),g=governmentFor(countryName(state.selected));
+    if(s.research.active){notify("A research project is already in progress");return}
+    if(g.treasury<5){notify("Insufficient treasury · research costs $5B");return}
+    g.treasury-=5;s.research.active="Advanced materials & infrastructure";s.research.progress=0;
+    addWorldEvent(countryName(state.selected)+" begins a research programme","$5B allocated. Progress advances with each simulated day.","RESEARCH");renderGovernment();renderSystems();persistField();notify("Research programme started");
+  }
+  function advanceOrders(){
+    if(!state.activeOrders.length)return;
+    state.activeOrders=state.activeOrders.filter(order=>{
+      const unit=state.units.find(item=>item.id===order.unitId);if(!unit)return false;
+      order.progress=Math.min(1,order.progress+0.018);
+      unit.lat=order.startLat+(order.endLat-order.startLat)*order.progress;
+      unit.lng=order.startLng+(order.endLng-order.startLng)*order.progress;
+      if(order.progress>=1){unit.lat=order.endLat;unit.lng=order.endLng;addWorldEvent(unit.name+" reached its destination","The movement order is complete in the strategic simulation.","MILITARY");return false}
+      return true;
+    });
+    applyLayers();
+  }
 
   function applyVisualSettings(){
     if(!state.globe)return;
@@ -181,6 +261,9 @@
       if(Array.isArray(saved.units))state.units=saved.units.filter(u=>u&&typeof u.lat==="number"&&typeof u.lng==="number");
       if(Array.isArray(saved.bases))state.bases=saved.bases.filter(b=>b&&typeof b.lat==="number"&&typeof b.lng==="number");
       if(saved.governments&&typeof saved.governments==="object")state.governments=saved.governments;
+      if(saved.systems&&typeof saved.systems==="object")state.systems=saved.systems;
+      if(Array.isArray(saved.events))state.events=saved.events.slice(0,30);
+      if(Array.isArray(saved.activeOrders))state.activeOrders=saved.activeOrders;
       if(saved.earthStyle==="day"||saved.earthStyle==="night")state.earthStyle=saved.earthStyle;
       if(["balanced","high","ultra"].includes(saved.quality))state.quality=saved.quality;
       state.nextEntityId=Math.max(1,Number(saved.nextEntityId)||1);
@@ -201,17 +284,17 @@
   $("save-button").addEventListener("click",()=>{persistField();notify("Campaign state saved on this device")});
   $("create-unit").addEventListener("click",createUnit);
   document.querySelectorAll("[data-policy]").forEach(button=>button.addEventListener("click",()=>enactPolicy(button.dataset.policy)));
+  document.querySelectorAll("[data-economy]").forEach(button=>button.addEventListener("click",()=>economicAction(button.dataset.economy)));
+  document.querySelectorAll("[data-diplomacy]").forEach(button=>button.addEventListener("click",()=>diplomacyAction(button.dataset.diplomacy)));
+  $("start-research").addEventListener("click",startResearch);
   $("create-base").addEventListener("click",createBase);
   $("move-unit").addEventListener("click",()=>{if(!state.units.some(u=>u.id===state.selectedUnitId))return;state.placementMode=state.placementMode==="move"?null:"move";renderFieldCommand();notify(state.placementMode==="move"?"Click any point on the globe to relocate the selected unit":"Move command cancelled")});
   $("help-button").addEventListener("click",()=>$("help-dialog").showModal());
   $("country-chip").addEventListener("click",focusSelected);
-  document.querySelectorAll(".nav-item").forEach((button,index)=>button.addEventListener("click",()=>{
+  document.querySelectorAll(".nav-item").forEach((button,index)=>button.addEventListener("click"=>{
     document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b===button));
-    const names=["World map","Politics","Economy","Military","Diplomacy","Research"];
-    if(index===0){$("map-coordinates").innerHTML="GLOBE VIEW <span>·</span> 3D";notify("World map view")}
-    else if(index===1){renderGovernment();notify("Government policy desk · simulation values");}
-    else if(index===2)notify("Economic policy effects are currently represented by the treasury and tax policy controls");
-    else notify(names[index]+" systems are planned; not implemented yet");
+    const views=["world","politics","economy","military","diplomacy","research"];
+    setSystemView(views[index]);notify(views[index].toUpperCase()+" command desk");
   }));
   document.addEventListener("keydown",event=>{
     if(event.target.matches("input,textarea"))return;
