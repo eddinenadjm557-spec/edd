@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const state = { globe:null, countries:[], selected:null, rotation:true, speed:1, minutes:480, day:1, layers:{borders:true,labels:false,units:true,bases:true}, timer:null };
+  const state = { globe:null, countries:[], selected:null, rotation:true, speed:1, minutes:480, day:1, layers:{borders:true,labels:false,units:true,bases:true}, units:[], bases:[], routes:[], selectedUnitId:null, placementMode:null, nextEntityId:1, timer:null };
   const DEMO_MARKERS = [
     {lat:36.75,lng:3.05,size:0.55,color:"#e6b96d",label:"ALGIERS · DEMO COMMAND"},
     {lat:35.70,lng:-0.63,size:0.38,color:"#62c4a0",label:"ORAN · DEMO BASE"},
@@ -86,7 +86,12 @@
     state.globe.showPolygons(state.layers.borders);
     state.globe.polygonStrokeColor(()=>state.layers.borders?"rgba(166,198,215,.52)":"rgba(0,0,0,0)");
     state.globe.labelsData(state.layers.labels?state.countries.filter(f=>f.properties?.name).map(f=>({...geometryCentroid(f),text:countryName(f)})):[]);
-    state.globe.pointsData(state.layers.units||state.layers.bases?DEMO_MARKERS.filter(m=>(m.label.includes("BASE")&&state.layers.bases)||(!m.label.includes("BASE")&&state.layers.units)):[]);
+    const demo=DEMO_MARKERS.filter(m=>(m.label.includes("BASE")&&state.layers.bases)||(!m.label.includes("BASE")&&state.layers.units));
+    const units=state.layers.units?state.units.map(u=>({...u,size:.62,color:u.id===state.selectedUnitId?"#f5d77d":"#e78d59",label:u.name+" · "+u.kind.toUpperCase()})):[];
+    const bases=state.layers.bases?state.bases.map(b=>({...b,size:.48,color:"#45c69a",label:b.name+" · PLAYER BASE"})):[];
+    state.globe.pointsData([...demo,...units,...bases]);
+    state.globe.arcsData(state.routes);
+    renderFieldCommand();
   }
   async function initGlobe(){
     if(typeof window.Globe!=="function")throw new Error("3D globe library did not load. Check the network connection.");
@@ -108,7 +113,11 @@
       .labelsData([]).labelLat(d=>d.lat).labelLng(d=>d.lng).labelText(d=>d.text)
       .labelSize(.42).labelColor(() => "#d6e6ef").labelDotRadius(.12)
       .pointsData(DEMO_MARKERS).pointLat(d=>d.lat).pointLng(d=>d.lng).pointAltitude(.012)
-      .pointRadius(d=>d.size).pointColor(d=>d.color).pointLabel(d=>d.label);
+      .pointRadius(d=>d.size).pointColor(d=>d.color).pointLabel(d=>d.label)
+      .onGlobeClick(({lat,lng})=>handleGlobeClick(lat,lng))
+      .arcsData([]).arcStartLat(d=>d.startLat).arcStartLng(d=>d.startLng)
+      .arcEndLat(d=>d.endLat).arcEndLng(d=>d.endLng)
+      .arcColor(()=>"rgba(230,185,109,.9)").arcAltitude(.12).arcStroke(0.45).arcDashLength(.45).arcDashGap(.25).arcDashAnimateTime(1800);
     state.globe.controls().autoRotate=true;
     state.globe.controls().autoRotateSpeed=.28;
     state.globe.controls().enableDamping=true;
@@ -120,6 +129,20 @@
     setTimeout(()=>$("loading-overlay").remove(),500);
     resizeGlobe();
   }
+  function selectedCenter(){const c=geometryCentroid(state.selected||{});return {lat:Math.max(-80,Math.min(80,c.lat)),lng:Math.max(-180,Math.min(180,c.lng))}}
+  function persistField(){const snapshot={day:state.day,minutes:state.minutes,speed:state.speed,layers:state.layers,selected:state.selected?countryName(state.selected):"Algeria",units:state.units,bases:state.bases,nextEntityId:state.nextEntityId};localStorage.setItem("sovarion-world-command-v1",JSON.stringify(snapshot))}
+  function renderFieldCommand(){
+    const list=$("unit-list");if(!list)return;
+    $("force-count").textContent=state.units.length+" UNITS · "+state.bases.length+" BASES";list.innerHTML="";
+    if(!state.units.length){const empty=document.createElement("small");empty.className="empty-units";empty.textContent="No field units deployed";list.appendChild(empty)}
+    state.units.forEach(unit=>{const button=document.createElement("button");button.className="unit-row"+(unit.id===state.selectedUnitId?" active":"");button.type="button";const title=document.createElement("b");title.textContent=unit.name;const detail=document.createElement("small");detail.textContent=unit.kind+" · "+unit.lat.toFixed(2)+", "+unit.lng.toFixed(2);button.append(title,detail);button.addEventListener("click",()=>selectUnit(unit.id));list.appendChild(button)});
+    const selected=state.units.find(u=>u.id===state.selectedUnitId);$("force-selection").textContent=selected?selected.name+" selected · "+selected.kind:"No unit selected. Create a unit to begin.";$("move-unit").disabled=!selected;$("move-unit").classList.toggle("armed",state.placementMode==="move");$("move-unit").innerHTML=state.placementMode==="move"?"CLICK MAP TO SET DESTINATION <span>◎</span>":"MOVE SELECTED UNIT <span>↗</span>";
+  }
+  function selectUnit(id){state.selectedUnitId=id;const unit=state.units.find(u=>u.id===id);if(unit&&state.globe)state.globe.pointOfView({lat:unit.lat,lng:unit.lng,altitude:1.15},700);renderFieldCommand();applyLayers()}
+  function createUnit(){const c=selectedCenter(),id="unit-"+state.nextEntityId++;const unit={id,name:"Task Force "+String(state.units.length+1).padStart(2,"0"),kind:"Motorized group",lat:c.lat,lng:c.lng};state.units.push(unit);state.selectedUnitId=id;state.placementMode=null;applyLayers();persistField();notify(unit.name+" deployed near "+countryName(state.selected))}
+  function createBase(){const c=selectedCenter(),id="base-"+state.nextEntityId++;const base={id,name:"Forward Base "+String(state.bases.length+1).padStart(2,"0"),lat:c.lat,lng:c.lng};state.bases.push(base);applyLayers();persistField();notify(base.name+" established at selected nation (prototype)")}
+  function handleGlobeClick(lat,lng){if(state.placementMode!=="move")return;const unit=state.units.find(u=>u.id===state.selectedUnitId);if(!unit)return;state.routes.push({startLat:unit.lat,startLng:unit.lng,endLat:lat,endLng:lng});unit.lat=lat;unit.lng=lng;state.placementMode=null;applyLayers();persistField();notify(unit.name+" relocated · route shown for demonstration")}
+
   function resizeGlobe(){if(state.globe)state.globe.width($("globe").clientWidth).height($("globe").clientHeight)}
   function saveSession(){
     const snapshot={day:state.day,minutes:state.minutes,speed:state.speed,layers:state.layers,selected:state.selected?countryName(state.selected):"Algeria"};
@@ -129,6 +152,9 @@
     try{const saved=JSON.parse(localStorage.getItem("sovarion-world-command-v1")||"null");if(!saved)return;
       state.day=Number(saved.day)||1;state.minutes=Number(saved.minutes)||480;
       if(saved.layers)state.layers={...state.layers,...saved.layers};
+      if(Array.isArray(saved.units))state.units=saved.units.filter(u=>u&&typeof u.lat==="number"&&typeof u.lng==="number");
+      if(Array.isArray(saved.bases))state.bases=saved.bases.filter(b=>b&&typeof b.lat==="number"&&typeof b.lng==="number");
+      state.nextEntityId=Math.max(1,Number(saved.nextEntityId)||1);
       Object.entries(state.layers).forEach(([k,v])=>{const el=$("layer-"+k);if(el)el.checked=v});
       updateClock();setSpeed(Number(saved.speed??1));state.pendingCountry=saved.selected||"Algeria";
     }catch(error){console.warn("Saved session could not be read",error)}
@@ -141,7 +167,10 @@
   $("home-view").addEventListener("click",()=>state.globe?.pointOfView({lat:24,lng:12,altitude:2.35},800));
   $("rotation-toggle").addEventListener("click",()=>{state.rotation=!state.rotation;if(state.globe)state.globe.controls().autoRotate=state.rotation;$("rotation-toggle").classList.toggle("selected",state.rotation)});
   $("focus-country").addEventListener("click",focusSelected);
-  $("save-button").addEventListener("click",saveSession);
+  $("save-button").addEventListener("click",()=>{persistField();notify("Campaign state saved on this device")});
+  $("create-unit").addEventListener("click",createUnit);
+  $("create-base").addEventListener("click",createBase);
+  $("move-unit").addEventListener("click",()=>{if(!state.units.some(u=>u.id===state.selectedUnitId))return;state.placementMode=state.placementMode==="move"?null:"move";renderFieldCommand();notify(state.placementMode==="move"?"Click any point on the globe to relocate the selected unit":"Move command cancelled")});
   $("help-button").addEventListener("click",()=>$("help-dialog").showModal());
   $("country-chip").addEventListener("click",focusSelected);
   document.querySelectorAll(".nav-item").forEach((button,index)=>button.addEventListener("click",()=>{
