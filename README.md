@@ -28,9 +28,18 @@ Alternatively, enable GitHub Pages for this repository and publish the branch/ro
 - Local browser save for clock and layer settings.
 - Responsive desktop/mobile layout and controls help dialog.
 
+### Field command prototype added in build 0.2
+
+- Create selectable motorized-group entities at the selected country's approximate GeoJSON coordinate average.
+- Create player-base markers at the selected country's approximate coordinate average.
+- Select a unit, arm the move command, then click a location on the globe to relocate it; a visual arc records the route.
+- Save and restore created units, bases, clock and layer preferences in this browser's localStorage.
+
+Movement is an instant prototype relocation, not a simulated travel order. Country coordinate averages are visual approximations and can be inaccurate for large, fragmented or dateline-crossing territories. Base and unit names/types are fictional gameplay entities, not real-world deployments.
+
 ## Explicit limitations
 
-This is a foundation prototype, not a complete strategy game. It does **not** yet implement authoritative country statistics, all country capitals, city/region maps, real military units, functional bases, combat, diplomacy, economy, research, missions, multiplayer, or a native 4K asset pipeline. The unit/base markers and mission progress are illustrative demo data. The map dataset and libraries require an internet connection.
+This is a foundation prototype, not a complete strategy game. It does **not** yet implement authoritative country statistics, all country capitals, city/region maps, real military units, combat, diplomacy, economy, research, missions, multiplayer, or a native 4K asset pipeline. The legacy map markers and mission progress are illustrative demo data; field-command units and bases are locally saved prototype entities. The map dataset and libraries require an internet connection.
 
 ## Technical notes
 
