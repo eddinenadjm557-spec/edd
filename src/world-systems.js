@@ -16,6 +16,30 @@ function mapView(){return '<div class="card"><h3>العالم المفتوح · 
 function electionView(){const due=main()&&main().year>=d.nextElectionYear;const candidates=[["reform","ائتلاف الإصلاح الوطني","الصحة والتعليم والاستثمار المدني"],["growth","حزب التنمية والاقتصاد","الصناعة والوظائف والتجارة"],["green","حركة المستقبل الأخضر","الطاقة النظيفة والمياه"]];return '<div class="card"><h3>المفوضية الوطنية للانتخابات</h3><p>موعد الدورة القادمة: '+d.nextElectionYear+' · الحالة: '+d.election.status+'</p><b>المشاركة الأخيرة: '+d.election.turnout+'%</b></div><div class="card"><h3>المرشحون والبرامج</h3>'+candidates.map(c=>'<div class="candidate"><div><b>'+c[2-1]+'</b><small>'+c[2]+'</small></div><button class="mini-action" data-vote="'+c[0]+'" '+(!due||d.election.status==="تم الاقتراع"?"disabled":"")+'>انتخاب</button></div>').join("")+'</div><div class="card"><h3>الفائز في آخر انتخابات</h3><p>'+(d.election.winner||"لم تجر انتخابات بعد")+'</p></div>'}
 // Plausible-but-fictional simulation events. They are inspired by real-world systems,
 // but are not live news and do not reproduce real operational intelligence.
+// Expanded campaign state: infrastructure, diplomacy, AI economy and persistent world pressure.
+const WORLD_SYSTEM_VERSION=2;
+function ensureDeepState(){
+ d.worldSystemVersion=WORLD_SYSTEM_VERSION;
+ d.aiRelations=d.aiRelations||{};
+ d.infrastructure=d.infrastructure||{roads:12,ports:3,airports:4,industry:18,health:72,education:68};
+ d.diplomacy=d.diplomacy||{alliances:[],trade:[],sanctions:[],treaties:[]};
+ d.worldPressure=d.worldPressure||{climate:0,food:0,energy:0,trade:0};
+ d.campaignDay=d.campaignDay||1;
+}
+function evolveWorld(){
+ ensureDeepState();
+ d.campaignDay++;
+ const pressure=d.worldPressure;
+ pressure.climate=Math.max(0,Math.min(100,pressure.climate+(Math.random()<.35?1:0)));
+ pressure.food=Math.max(0,Math.min(100,pressure.food+(Math.random()<.25?1:0)));
+ pressure.energy=Math.max(0,Math.min(100,pressure.energy+(Math.random()<.3?1:0)));
+ pressure.trade=Math.max(0,Math.min(100,pressure.trade+(Math.random()<.2?1:0)));
+ if(d.campaignDay%3===0){
+   const c=countries[Math.floor(Math.random()*countries.length)];
+   d.events.unshift({id:Date.now(),title:"مؤشر عالمي · "+c.name,desc:"تغيرت مؤشرات الاقتصاد والطاقة والتجارة في المحاكاة. راقب العلاقات والأسواق قبل اتخاذ القرار.",choice:"",cost:0,stability:0,money:0,status:"مؤشر"});
+ }
+ d.events=d.events.slice(0,18);
+}
 const eventPool=[
 ["قفزة في الطلب على الكهرباء","ارتفاع استهلاك المدن يضغط على الشبكة ويخلق فرصة للاستثمار.","توسعة الشبكة",180,2,120],
 ["موسم جفاف حاد","تراجع الأمطار يرفع ضغط المياه والزراعة.","خطة المياه الوطنية",220,-3,-80],
@@ -81,7 +105,7 @@ const eventPool=[
 ["مبادرة سلام إقليمية","عدة أطراف تفتح قناة تفاوض جديدة.","دعم الحوار",90,2,30],
 ["إعادة إعمار بعد كارثة","مناطق متضررة تحتاج إلى استثمارات مدنية.","صندوق إعادة الإعمار",300,3,-180]
 ];
-function makeEvent(){const x=eventPool[Math.floor(Math.random()*eventPool.length)];d.events.unshift({id:Date.now(),title:x[0],desc:x[1],choice:x[2],cost:x[3],stability:x[4],money:x[5],status:"معلّق"});d.events=d.events.slice(0,10);save()}
+function makeEvent(){\n ensureDeepState();\nconst x=eventPool[Math.floor(Math.random()*eventPool.length)];d.events.unshift({id:Date.now(),title:x[0],desc:x[1],choice:x[2],cost:x[3],stability:x[4],money:x[5],status:"معلّق"});d.events=d.events.slice(0,10);save()}
 function eventsView(){if(!d.events.length)makeEvent();return '<div class="card"><h3>مركز الأخبار والأزمات</h3><p>أحداث محاكاة متغيرة. اختر الاستجابة الحكومية لمعالجة كل أزمة أو فرصة.</p></div>'+d.events.map(e=>'<div class="card"><div class="card-row"><h3>'+e.title+'</h3><span class="event-state">'+e.status+'</span></div><p>'+e.desc+'</p>'+(e.status==="معلّق"?'<button class="action" data-event="'+e.id+'">'+e.choice+' · '+e.cost+' M$</button>':'<small class="muted">تمت المعالجة</small>')+'</div>').join("")}
 function savesView(){return '<div class="card"><h3>نسخ الحملات المحلية</h3><p>احفظ ثلاث نسخ إضافية من الحملة في هذا المتصفح. ليست خدمة سحابية.</p></div>'+[1,2,3].map(n=>'<div class="world-country"><div class="world-country-info"><b>موضع '+n+'</b><small>'+(d.slots[n]?"حُفظ: "+new Date(d.slots[n].at).toLocaleString("ar"):"فارغ")+'</small></div><button class="mini-action" data-save="'+n+'">حفظ</button><button class="mini-action" data-load="'+n+'" '+(!d.slots[n]?"disabled":"")+'>تحميل</button></div>').join("")}
 function show(tab){$("tabTitle").textContent=({map:"خريطة الدول والمدن",elections:"الانتخابات",events:"الأحداث العالمية",saves:"حفظ الحملات"})[tab];$("tabContent").innerHTML=({map:mapView,elections:electionView,events:eventsView,saves:savesView})[tab]();document.querySelectorAll("[data-world-tab]").forEach(b=>b.classList.toggle("active",b.dataset.worldTab===tab));document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("active"))}
