@@ -68,6 +68,14 @@
           <p class="muted-note">Country selection is interactive. Detailed population, economy and military figures are not connected yet.</p>
         </section>
 
+        <section class="panel force-panel">
+          <div class="panel-heading"><span>FIELD COMMAND</span><span class="eyebrow" id="force-count">0 UNITS</span></div>
+          <div class="force-actions"><button class="small-action" id="create-unit">＋ CREATE UNIT</button><button class="small-action" id="create-base">＋ BUILD BASE</button></div>
+          <div class="force-selection" id="force-selection">No unit selected. Create a unit to begin.</div>
+          <button class="primary-button move-button" id="move-unit" disabled>MOVE SELECTED UNIT <span>↗</span></button>
+          <div class="unit-list" id="unit-list"><small class="empty-units">No field units deployed</small></div>
+          <p class="muted-note">Prototype command layer: movement is direct map relocation, not pathfinding or combat.</p>
+        </section>
         <section class="panel mission-panel">
           <div class="panel-heading"><span>ACTIVE DIRECTIVES</span><span class="eyebrow" id="mission-count">02 ACTIVE</span></div>
           <article class="mission-card"><div class="mission-symbol">⌖</div><div class="mission-copy"><b>Establish world overview</b><small>Explore the global map</small><div class="progress-track"><span style="width:65%"></span></div><small class="progress-label">65% · DEMO PROGRESS</small></div></article>
