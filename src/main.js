@@ -2,6 +2,14 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 const $=id=>document.getElementById(id);
+function loadGraphicsSettings(){
+ try{return {...{quality:"high",resolution:"auto",adaptive:true},...JSON.parse(localStorage.getItem("sovarion-graphics-v1")||"{}")}}
+ catch{return {quality:"high",resolution:"auto",adaptive:true}}
+}
+function saveGraphicsSettings(){
+ localStorage.setItem("sovarion-graphics-v1",JSON.stringify(gfx));
+}
+
 const state={
  country:{name:"الجزائر",flag:"🇩🇿",capital:"الجزائر",sub:"الجمهورية الجزائرية الديمقراطية الشعبية",area:"2.38 مليون كم²"},
  money:2500,population:46.2,stability:74,energy:82,food:76,science:12,month:1,year:2026,
@@ -105,9 +113,24 @@ function makeFallbackTexture(){
 function init3D(){
  const host=$("globeHost");scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x071522,.025);
  camera=new THREE.PerspectiveCamera(42,host.clientWidth/host.clientHeight,.1,100);camera.position.set(0,1.3,7.5);
- renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});const gfx=JSON.parse(localStorage.getItem("sovarion-graphics-v1")||"{\"quality\":\"high\",\"resolution\":\"auto\"}");
- const pixelCap=gfx.quality==="low"?1:gfx.quality==="medium"?1.25:gfx.quality==="ultra"?2.5:2;
- renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;host.prepend(renderer.domElement);
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});
+ const gfx=loadGraphicsSettings();
+ let renderScale=1,frameSamples=0,frameAverage=16.7,lastFrame=performance.now(),adaptiveScale=1;
+ function applyRenderResolution(){
+  const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;
+  const mode=gfx.resolution||"auto";
+  const targetWidth=mode==="4k"?3840:mode==="fhd"?1920:Math.min(3840,Math.max(1280,Math.round(w*devicePixelRatio)));
+  const qualityCap={low:1,medium:1.25,high:1.75,ultra:2.5}[gfx.quality]||1.75;
+  const scale=Math.min(targetWidth/w,qualityCap,mode==="auto"?2:qualityCap)*adaptiveScale;
+  renderScale=Math.max(.65,scale);
+  renderer.setPixelRatio(renderScale);
+  renderer.setSize(w,h,false);
+  renderer.domElement.style.width="100%";renderer.domElement.style.height="100%";
+  renderer.domElement.dataset.renderWidth=String(Math.round(w*renderScale));
+  renderer.domElement.dataset.renderHeight=String(Math.round(h*renderScale));
+  const label=$("graphicsStatus");if(label)label.textContent=Math.round(w*renderScale)+" × "+Math.round(h*renderScale);
+ }
+ renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.prepend(renderer.domElement);applyRenderResolution();
  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=3.1;controls.maxDistance=12;controls.autoRotate=true;controls.autoRotateSpeed=.28;
  scene.add(new THREE.AmbientLight(0x8bbbd0,1.5));const sun=new THREE.DirectionalLight(0xffe5bd,2.5);sun.position.set(-4,3,5);scene.add(sun);
  const dayMap=loadTexture("earth_atmos_2048.jpg",true);
@@ -123,10 +146,16 @@ function init3D(){
  const stars=new THREE.BufferGeometry(),positions=[];for(let i=0;i<1700;i++){const v=new THREE.Vector3().randomDirection().multiplyScalar(18+Math.random()*24);positions.push(v.x,v.y,v.z)}stars.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));scene.add(new THREE.Points(stars,new THREE.PointsMaterial({color:0x9bc9df,size:.045,transparent:true,opacity:.75})));
  markerGroup=new THREE.Group();scene.add(markerGroup);raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();syncMarkers();
  $("loading").style.display="none";
- const resize=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,pixelCap))});resize.observe(host);
+ const resize=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();applyRenderResolution()});resize.observe(host);
  renderer.domElement.addEventListener("pointerdown",onGlobeClick);
  renderer.domElement.addEventListener("pointermove",onGlobeMove);
- function animate(){requestAnimationFrame(animate);controls.update();clouds.rotation.y+=.000035;renderer.render(scene,camera)}animate();
+ function animate(now=performance.now()){requestAnimationFrame(animate);const dt=Math.min(100,now-lastFrame);lastFrame=now;frameAverage=frameAverage*.92+dt*.08;frameSamples++;
+  if(gfx.resolution==="auto"&&gfx.adaptive!==false&&frameSamples%90===0){
+   const next=frameAverage>23?Math.max(.65,adaptiveScale-.08):frameAverage<15?Math.min(1,adaptiveScale+.04):adaptiveScale;
+   if(Math.abs(next-adaptiveScale)>.015){adaptiveScale=next;applyRenderResolution()}
+  }
+  controls.update();clouds.rotation.y+=.000035;renderer.render(scene,camera)
+ }animate();
 }
 function makeVehicleModel(kind,color){
  const g=new THREE.Group(),paint=new THREE.MeshStandardMaterial({color,roughness:.78,metalness:.22}),dark=new THREE.MeshStandardMaterial({color:0x18242b,roughness:.9}),glass=new THREE.MeshStandardMaterial({color:0x5e9aa8,metalness:.35,roughness:.25});
@@ -174,6 +203,17 @@ $("focusHome").addEventListener("click",focusAlgeria);
 $("zoomIn").addEventListener("click",()=>{camera.position.multiplyScalar(.82);controls.update()});
 $("zoomOut").addEventListener("click",()=>{camera.position.multiplyScalar(1.2);controls.update()});
 $("resetView").addEventListener("click",()=>{camera.position.set(0,1.3,7.5);controls.target.set(0,0,0);controls.update()});
+const resolutionSelect=$("resolutionMode"),qualitySelect=$("qualityMode"),adaptiveToggle=$("adaptiveMode");
+if(resolutionSelect)resolutionSelect.value=gfx.resolution||"auto";
+if(qualitySelect)qualitySelect.value=gfx.quality||"high";
+if(adaptiveToggle)adaptiveToggle.checked=gfx.adaptive!==false;
+function updateGraphicsSettings(){
+ gfx.resolution=resolutionSelect?.value||"auto";gfx.quality=qualitySelect?.value||"high";gfx.adaptive=adaptiveToggle?.checked??true;
+ adaptiveScale=1;saveGraphicsSettings();if(renderer)applyRenderResolution();toast("تم تطبيق إعدادات الرسومات.");
+}
+resolutionSelect?.addEventListener("change",updateGraphicsSettings);
+qualitySelect?.addEventListener("change",updateGraphicsSettings);
+adaptiveToggle?.addEventListener("change",updateGraphicsSettings);
 function moveUnits(){state.units.forEach(u=>{if(!u.target)return;const a=latLon(u.lat,u.lon,1),b=latLon(u.target.lat,u.target.lon,1);const next=a.lerp(b,.22).normalize();u.lat=90-Math.acos(THREE.MathUtils.clamp(next.y,-1,1))*180/Math.PI;u.lon=((Math.atan2(next.z,-next.x)*180/Math.PI+540)%360)-180;if(a.distanceTo(b)<.025){u.lat=u.target.lat;u.lon=u.target.lon;u.target=null;u.status="وصلت إلى الوجهة";log("وصلت الوحدة إلى الوجهة المحددة.")}});syncMarkers()}
 function tickMovement(){let moving=state.units.some(u=>u.target);if(moving){moveUnits();save()}}
 init3D();setInterval(tickMovement,1100);render();
