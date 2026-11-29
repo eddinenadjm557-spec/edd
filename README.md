@@ -12,7 +12,10 @@ A playable browser-based strategy prototype, not a design-only specification.
 - Clickable unit and facility markers.
 - Select a unit and click the globe to set a destination; units visibly move.
 - Construct supply facilities, power stations, research centers and commercial ports.
-- Recruit land, air, naval, logistics and reconnaissance formations with different costs, movement rates and map silhouettes.\n- Advance one synchronized monthly simulation tick for economy, world events, elections and modern indicators.\n- Construct supply centers, power stations, renewable energy, research centers, universities, commercial ports, airports, hospitals and rail infrastructure.\n- Manage resources, research, missions, population and national stability.
+- Recruit land, air, naval, logistics and reconnaissance formations with different costs, movement rates and map silhouettes.
+- Advance one synchronized monthly simulation tick for economy, world events, elections and modern indicators.
+- Construct supply centers, power stations, renewable energy, research centers, universities, commercial ports, airports, hospitals and rail infrastructure.
+- Manage resources, research, missions, population and national stability.
 - Local campaign save/load using browser localStorage.
 - Responsive Arabic RTL command interface.
 
@@ -24,10 +27,10 @@ A playable browser-based strategy prototype, not a design-only specification.
 - Expansion decisions persist independently in localStorage and use the core campaign economy.
 
 ## Current limitations
-- The globe uses a generated stylized continent illustration, not GIS-accurate political boundaries or satellite imagery.
-- Algeria is the only playable country in this first prototype. Accurate country borders, Algeria's administrative boundaries, multiplayer, server saves and realistic 3D vehicle/building assets are not implemented yet.
+- The globe uses Earth texture assets from the Three.js sample planet set, with a stylized procedural fallback available in the code; it does not yet render GIS-accurate political borders.
+- Algeria is the starting campaign. The country selector can focus other listed countries, but independent country-specific campaign economies and governments are not yet complete. Accurate country borders, Algeria's administrative polygons, multiplayer, server saves and high-detail 3D asset models are not implemented yet.
 - All game values and unit movements are fictional simulation mechanics.
-- 4K output depends on the user's display and GPU; renderer pixel ratio is capped at 2.
+- 4K render targets depend on the user's display, GPU, browser memory and performance; choosing 4K does not guarantee a native 4K display or photorealistic 4K assets.
 
 ## Next milestones
 1. Add licensed geographic data and country selection.
