@@ -44,3 +44,15 @@ This is an early playable prototype, not a finished commercial-scale grand strat
 - Auto mode adjusts internal render scale from recent frame time to balance sharpness and responsiveness.
 - The 4K option creates a 3840-pixel-wide WebGL drawing buffer (height follows the viewport aspect ratio); actual display detail still depends on the monitor, GPU, browser, and source asset resolution.
 - The current globe texture set is 2K-class imagery; this is not yet a complete 4K terrain/city asset pipeline. Detailed local GIS terrain, buildings, and high-resolution unit asset packs remain future work.
+
+## World simulation expansion
+- Added a selectable country list with 25 country/capital entries across six broad regions; selecting a country updates the campaign header and focuses the globe camera.
+- Added clickable globe markers for listed capitals and a starter set of Algerian cities and ports (Algiers, Oran, Tlemcen, Constantine, Annaba, Setif, Ghardaia, Tamanrasset and selected ports).
+- Added a basic election cycle, candidate platform choices and a legitimacy/stability event log.
+- Added recurring procedural international news/events and player response choices that affect campaign resources.
+- Added three local campaign save slots in addition to the existing autosave.
+
+## Geographic and simulation scope
+- The new country selector is a curated starter list, not a complete 195-country dataset; markers indicate capital locations, not accurate national borders.
+- City/port markers are approximate point locations and do not yet include roads, regional boundaries, port geometry or city-level 3D assets.
+- The international AI layer currently generates procedural diplomatic/economic news. Fully autonomous country strategies, elections with polling simulation, and multiplayer synchronization remain future work.
