@@ -174,5 +174,5 @@ function aiTurn(){
 }
 function electionCheck(){const m=main();if(m&&m.year>=d.nextElectionYear&&m.month===1){d.election.status="اقتراع مفتوح";d.events.unshift({id:Date.now(),title:"بدأت الانتخابات الوطنية",desc:"اختر البرنامج الذي تريد تفويضه للحكومة.",choice:"",cost:0,stability:0,money:0,status:"سياسي"})}}
 window.addEventListener("sovarion:month",()=>{aiTurn();electionCheck();save()});
-addNav();window.sovarionWorld?.setPlaces(countriesAsPlaces);window.addEventListener("beforeunload",save);
+ensureDeepState();save();addNav();window.sovarionWorld?.setPlaces(countriesAsPlaces);window.addEventListener("beforeunload",save);
 })();
